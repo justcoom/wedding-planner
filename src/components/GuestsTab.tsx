@@ -1,0 +1,278 @@
+import { useState } from 'react'
+import {
+  deleteRow,
+  getRows,
+  upsertRow,
+  type Guest,
+} from '../lib/db'
+import { inviteStage, inviteUrl, STAGE_LABELS } from '../lib/invite'
+import { Section } from './Section'
+import { InviteLinksModal } from './InviteLinksModal'
+
+const SALADS = ['с креветкой', 'мясной']
+const MAINS = ['рыба', 'стейк', 'медальоны']
+
+const STATUS_LABELS: Record<Guest['status'], string> = {
+  invited: 'Приглашён',
+  confirmed: 'Подтвердил',
+  declined: 'Отказ',
+}
+
+/** Семья = одна карточка: группируем гостей по общему rsvp_token, порядок — как добавлены */
+interface Family {
+  token: string
+  members: Guest[]
+}
+
+function groupFamilies(guests: Guest[]): Family[] {
+  const families: Family[] = []
+  const byToken = new Map<string, Guest[]>()
+  for (const g of guests) {
+    const list = byToken.get(g.rsvp_token)
+    if (list) list.push(g)
+    else {
+      byToken.set(g.rsvp_token, [g])
+      families.push({ token: g.rsvp_token, members: byToken.get(g.rsvp_token)! })
+    }
+  }
+  return families
+}
+
+export function GuestsTab() {
+  const [guestSort, setGuestSort] = useState<'order' | 'alpha'>('order')
+  const allGuests = getRows('guests')
+  const families = guestSort === 'alpha'
+    ? [...groupFamilies(allGuests)].sort((a, b) =>
+        a.members[0].name.localeCompare(b.members[0].name, 'ru'))
+    : groupFamilies(allGuests)
+  const tables = [...getRows('tables')].sort((a, b) => a.number - b.number)
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [linksOpen, setLinksOpen] = useState(false)
+
+  const copyInvite = (g: Guest) => {
+    void navigator.clipboard.writeText(inviteUrl(g))
+    setCopiedId(g.id)
+    setTimeout(() => setCopiedId(null), 1500)
+    markSent(g)
+  }
+
+  // копирование ссылки = приглашение отправлено (у семьи — всем членам сразу)
+  const markSentToken = (token: string) => {
+    for (const x of getRows('guests')) {
+      if (x.rsvp_token === token && !x.invite_sent_at) {
+        upsertRow('guests', { ...x, invite_sent_at: new Date().toISOString() })
+      }
+    }
+  }
+  const markSent = (g: Guest) => markSentToken(g.rsvp_token)
+
+  const locals = allGuests.filter((g) => g.category === 'local').length
+  const outOfTown = allGuests.filter((g) => g.category === 'out').length
+  const confirmed = allGuests.filter((g) => g.status === 'confirmed').length
+  const sent = allGuests.filter((g) => g.invite_sent_at).length
+  const answered = allGuests.filter((g) => g.rsvp_answered_at).length
+  const coming = allGuests.filter((g) => g.rsvp_will_come === true).length
+  const declined = allGuests.filter((g) => g.rsvp_will_come === false).length
+
+  const blankGuest = (over: Partial<Guest>): Guest => ({
+    id: crypto.randomUUID(),
+    name: '',
+    category: 'local',
+    status: 'invited',
+    salad: SALADS[0],
+    main_dish: MAINS[0],
+    table_id: null,
+    seat: null,
+    notes: '',
+    // токен выдаст база своим default'ом — ставим плейсхолдер до первого flush
+    rsvp_token: crypto.randomUUID(),
+    invite_sent_at: null,
+    rsvp_will_come: null,
+    rsvp_drinks: [],
+    rsvp_note: '',
+    rsvp_answered_at: null,
+    ...over,
+  })
+
+  const addGuest = () => upsertRow('guests', blankGuest({}))
+
+  // член семьи: отдельная запись со своим меню, но та же ссылка-приглашение
+  // (в карточке семьи он показывается внутри, не отдельной карточкой)
+  const addFamilyMember = (head: Guest) =>
+    upsertRow('guests', blankGuest({
+      rsvp_token: head.rsvp_token,
+      invite_sent_at: head.invite_sent_at,
+      category: head.category,
+      status: head.status,
+      table_id: head.table_id,
+    }))
+
+  const patch = (g: Guest, p: Partial<Guest>) => upsertRow('guests', { ...g, ...p })
+
+  // семейные поля (категория, статус, стол) — применяются ко всем членам
+  const patchFamily = (members: Guest[], p: Partial<Guest>) => {
+    for (const m of members) {
+      if (Object.keys(p).some((k) => (m as unknown as Record<string, unknown>)[k] !== (p as unknown as Record<string, unknown>)[k])) {
+        upsertRow('guests', { ...m, ...p })
+      }
+    }
+  }
+
+  // удаление карточки семьи = удаление всех её членов
+  const deleteFamily = (members: Guest[]) => {
+    for (const m of members) deleteRow('guests', m.id)
+  }
+
+  return (
+    <div>
+      <div className="stats-row">
+        <div className="stat"><b>{allGuests.length}</b><span>гостей</span></div>
+        <div className="stat"><b>{locals}</b><span>местных</span></div>
+        <div className="stat"><b>{outOfTown}</b><span>иногородних</span></div>
+        <div className="stat"><b>{confirmed}</b><span>подтвердили</span></div>
+      </div>
+      <div className="stats-row mt">
+        <div className="stat"><b>{sent}</b><span>отправлено</span></div>
+        <div className="stat"><b>{answered}</b><span>ответили</span></div>
+        <div className="stat"><b>{coming}</b><span>придут</span></div>
+        <div className="stat"><b>{declined}</b><span>отказ</span></div>
+      </div>
+
+      <div className="row-actions">
+        <button className="btn" onClick={addGuest}>+ Гость</button>
+        <button className="btn secondary" onClick={() => setLinksOpen(true)}>🔗 Ссылки всем</button>
+        <button
+          className="btn secondary"
+          onClick={() => setGuestSort((s) => (s === 'order' ? 'alpha' : 'order'))}
+          title="Порядок отображения гостей"
+        >
+          {guestSort === 'order' ? '↕ По алфавиту' : '↕ Как добавлены'}
+        </button>
+      </div>
+
+      <Section title="Гости">
+        {families.length === 0 && <p className="hint">Нажмите «+ Гость», чтобы добавить первого гостя.</p>}
+        {families.map(({ token, members }) => {
+          const head = members[0]
+          const family = members.length > 1
+          const table = tables.find((t) => t.id === head.table_id)
+          const stage = inviteStage(head)
+          const rsvpDetails = [
+            head.rsvp_drinks?.length ? `🍷 ${head.rsvp_drinks.join(', ')}` : '',
+            head.rsvp_note || '',
+          ].filter(Boolean).join(' · ')
+          return (
+            <div className="card guest" key={token}>
+              <div className="guest-main">
+                <input
+                  className="input name"
+                  value={head.name}
+                  placeholder="ФИО гостя"
+                  onChange={(e) => patch(head, { name: e.target.value })}
+                />
+                <button className="icon-btn" title="Скопировать ссылку-приглашение" onClick={() => copyInvite(head)}>
+                  {copiedId === head.id ? '✓' : '🔗'}
+                </button>
+                <button
+                  className="icon-btn"
+                  title={family ? 'Удалить семью целиком' : 'Удалить'}
+                  onClick={() => deleteFamily(members)}
+                >
+                  🗑
+                </button>
+              </div>
+              <div className="invite-badges">
+                <span className={`badge stage-${stage}`}>{STAGE_LABELS[stage]}</span>
+                {family && (
+                  <span className="badge family" title="Общая ссылка-приглашение на всю семью">
+                    семья · {members.length}
+                  </span>
+                )}
+                <button className="linklike" onClick={() => addFamilyMember(head)} title="Добавить члена семьи с этой же ссылкой">
+                  + член семьи
+                </button>
+                {head.rsvp_answered_at && (
+                  <span className="hint">
+                    ответ {new Date(head.rsvp_answered_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
+                  </span>
+                )}
+              </div>
+              {rsvpDetails && <div className="rsvp-details">{rsvpDetails}</div>}
+              <div className="guest-fields">
+                <select
+                  className="input"
+                  value={head.category}
+                  onChange={(e) => patchFamily(members, { category: e.target.value as Guest['category'] })}
+                >
+                  <option value="local">Местные</option>
+                  <option value="out">Иногородние</option>
+                </select>
+                <select
+                  className="input"
+                  value={head.status}
+                  onChange={(e) => patchFamily(members, { status: e.target.value as Guest['status'] })}
+                >
+                  {(Object.keys(STATUS_LABELS) as Guest['status'][]).map((s) => (
+                    <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+                  ))}
+                </select>
+                <select
+                  className="input"
+                  value={head.table_id ?? ''}
+                  onChange={(e) => {
+                    // каждый член семьи садится независимо
+                    patch(head, { table_id: e.target.value || null, seat: null })
+                  }}
+                >
+                  <option value="">— без стола —</option>
+                  {tables.map((t) => (
+                    <option key={t.id} value={t.id}>{t.title}</option>
+                  ))}
+                </select>
+                {table && (
+                  <span className="hint">
+                    Занято {allGuests.filter((x) => x.table_id === table.id).length}/{table.capacity}
+                  </span>
+                )}
+              </div>
+              {/* блюда: по строке на каждого члена, у семьи — с именами */}
+              <div className={`member-rows${family ? '' : ' single'}`}>
+                  {members.map((m) => (
+                    <div className="member-row" key={m.id}>
+                      {m.id !== head.id ? (
+                        <input
+                          className="input name"
+                          value={m.name}
+                          placeholder="ФИО члена семьи"
+                          onChange={(e) => patch(m, { name: e.target.value })}
+                        />
+                      ) : family ? (
+                        <span className="hint member-label">{head.name || 'Глава семьи'}</span>
+                      ) : null}
+                      <select className="input" value={m.salad} onChange={(e) => patch(m, { salad: e.target.value })}>
+                        {SALADS.map((s) => <option key={s} value={s}>Салат: {s}</option>)}
+                      </select>
+                      <select className="input" value={m.main_dish} onChange={(e) => patch(m, { main_dish: e.target.value })}>
+                        {MAINS.map((mm) => <option key={mm} value={mm}>Горячее: {mm}</option>)}
+                      </select>
+                      {m.id !== head.id && (
+                        <button className="icon-btn" title="Удалить члена семьи" onClick={() => deleteRow('guests', m.id)}>🗑</button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+            </div>
+          )
+        })}
+      </Section>
+
+      {linksOpen && (
+        <InviteLinksModal
+          guests={allGuests}
+          onMarkSentToken={markSentToken}
+          onClose={() => setLinksOpen(false)}
+        />
+      )}
+    </div>
+  )
+}
