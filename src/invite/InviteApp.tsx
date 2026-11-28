@@ -114,6 +114,7 @@ function useTimingFlower(
 export default function InviteApp() {
   const token = new URLSearchParams(window.location.search).get('t')
   const [opened, setOpened] = useState(() => sessionStorage.getItem('wp_inv_opened') === '1')
+  const [opening, setOpening] = useState(false)
   const [invitation, setInvitation] = useState<Invitation | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [event, setEvent] = useState<EventInfo | null>(null)
@@ -159,9 +160,14 @@ export default function InviteApp() {
   const days = calendarDays(event?.event_date ?? '')
 
   const openEnvelope = () => {
+    if (opening) return
+    setOpening(true)
     sessionStorage.setItem('wp_inv_opened', '1')
-    setOpened(true)
-    window.scrollTo(0, 0)
+    // в эталоне клапаны разъезжаются ~0.9с, потом экран конверта убирается
+    window.setTimeout(() => {
+      setOpened(true)
+      window.scrollTo(0, 0)
+    }, 900)
   }
 
   const submit = async (e: FormEvent) => {
@@ -201,8 +207,9 @@ export default function InviteApp() {
     <div className="inv">
       {/* КОНВЕРТ */}
       {!opened && (
-        <div className={`env-screen ${opened === false ? '' : ''}`}>
-          <div className="env-flap" />
+        <div className={`env-screen ${opening ? 'env-leaving' : ''}`}>
+          <div className="env-flap env-flap-top" />
+          <div className="env-flap env-flap-bottom" />
           <div className="env-titles">
             <div className="env-serif">Приглашение</div>
             <div className="env-script">на свадьбу</div>
@@ -213,7 +220,7 @@ export default function InviteApp() {
         </div>
       )}
 
-      {opened && (
+      {(opened || opening) && (
         <>
           {/* ГЕРОЙ */}
           <section className="hero">
@@ -234,7 +241,7 @@ export default function InviteApp() {
 
           <div className="wine-body">
             {/* ДОРОГИЕ ГОСТИ */}
-            <section className="sec reveal">
+            <section className="sec reveal guests">
               <h2 className="scr">Дорогие гости!</h2>
               <p className="lead">
                 Любовь приходит тихо и дарит нам путь, по которому мы идём вместе.
@@ -274,7 +281,7 @@ export default function InviteApp() {
                       [countdown.minutes, 'минут'],
                       [countdown.seconds, 'секунд'],
                     ].map(([v, l]) => (
-                      <div className="cd-circle" key={l as string}>
+                      <div className="cd-cell" key={l as string}>
                         <b>{String(v).padStart(2, '0')}</b>
                         <span>{l}</span>
                       </div>
@@ -290,7 +297,7 @@ export default function InviteApp() {
               <svg className="tm-curve" viewBox="0 0 390 1950" preserveAspectRatio="none" aria-hidden>
                 <path
                   ref={curveRef}
-                  d="M 195 0 C 385 60, 385 214, 195 372 C 5 480, 5 566, 195 744 C 385 850, 385 917, 195 1095 C 5 1210, 5 1287, 195 1465 C 385 1570, 385 1638, 195 1815 C 150 1890, 165 1930, 170 1950"
+                  d="M 195 0 C 385 147, 385 243, 195 390 C 5 537, 5 633, 195 780 C 385 927, 385 1023, 195 1170 C 5 1317, 5 1413, 195 1560 C 385 1707, 385 1803, 195 1950"
                   fill="none" stroke="rgba(255,252,243,0.8)" strokeWidth="1.4"
                 />
               </svg>
