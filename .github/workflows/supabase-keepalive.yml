@@ -1,0 +1,29 @@
+name: Supabase keep-alive
+
+on:
+  schedule:
+    # Каждые 3 дня в 06:00 UTC (~09:00 МСК).
+    # GitHub может задерживать запуск на несколько минут/часов — это нормально.
+    - cron: "0 6 */3 * *"
+  # Позволяет запустить вручную из вкладки Actions
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST API
+        env:
+          SUPABASE_URL: https://tleqgsxnazcoefskdthm.supabase.co
+          SUPABASE_KEY: sb_publishable_lKaABnPg2lY-NpBc3wlzUQ_G2cyPOhG
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "$SUPABASE_URL/rest/v1/guests?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY")
+          echo "Supabase ответил: HTTP $code"
+          # 200 — всё хорошо. 401/404 тоже означают, что проект проснулся
+          # и запрос дошёл до платформы (активность засчитана).
+          if [ "$code" = "000" ]; then
+            echo "::error::Supabase не отвечает — возможно, проект на паузе. Восстановите его в dashboard."
+            exit 1
+          fi
