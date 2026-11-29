@@ -225,10 +225,7 @@ export function GuestsTab() {
           const family = members.length > 1
           const table = tables.find((t) => t.id === head.table_id)
           const stage = inviteStage(head)
-          const rsvpDetails = [
-            head.rsvp_drinks?.length ? `🍷 ${head.rsvp_drinks.join(', ')}` : '',
-            head.rsvp_note || '',
-          ].filter(Boolean).join(' · ')
+          const rsvpDetails = head.rsvp_note || ''
           return (
             <div className="card guest" key={token}>
               <div className="guest-main">
@@ -313,7 +310,8 @@ export function GuestsTab() {
                   </span>
                 )}
               </div>
-              {/* блюда: по строке на каждого члена, у семьи — с именами */}
+              {/* блюда: по строке на каждого члена, у семьи — с именами.
+                  Напитки показываем строкой под выбором (редактируются в анкете) */}
               <div className={`member-rows${family ? '' : ' single'}`}>
                   {members.map((m) => (
                     <div className="member-row" key={m.id}>
@@ -336,6 +334,9 @@ export function GuestsTab() {
                       {m.id !== head.id && (
                         <button className="icon-btn" title="Удалить члена семьи" onClick={() => deleteRow('guests', m.id)}>🗑</button>
                       )}
+                      {m.rsvp_drinks?.length ? (
+                        <div className="member-drinks" title="Выбрано в анкете">🍷 {m.rsvp_drinks.join(', ')}</div>
+                      ) : null}
                     </div>
                   ))}
                 </div>
