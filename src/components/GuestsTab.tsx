@@ -118,6 +118,24 @@ export function GuestsTab() {
     }
   }
 
+  // Ручная смена статуса синхронизирует RSVP-поля, чтобы бейдж этапа
+  // и статистика реагировали сразу (гость сказал по телефону и т.п.):
+  // «Подтвердил/Отказ» = записываем ответ за гостя, «Приглашён» = сброс ответа.
+  const setFamilyStatus = (members: Guest[], status: Guest['status']) => {
+    const willCome = status === 'confirmed' ? true : status === 'declined' ? false : null
+    for (const m of members) {
+      const p: Partial<Guest> = { status }
+      if (willCome === null) {
+        if (m.rsvp_will_come !== null) p.rsvp_will_come = null
+        if (m.rsvp_answered_at) p.rsvp_answered_at = null
+      } else {
+        if (m.rsvp_will_come !== willCome) p.rsvp_will_come = willCome
+        if (!m.rsvp_answered_at) p.rsvp_answered_at = new Date().toISOString()
+      }
+      if (Object.keys(p).length > 1) upsertRow('guests', { ...m, ...p })
+    }
+  }
+
   // удаление карточки семьи = удаление всех её членов
   const deleteFamily = (members: Guest[]) => {
     for (const m of members) deleteRow('guests', m.id)
@@ -210,7 +228,8 @@ export function GuestsTab() {
                 <select
                   className="input"
                   value={head.status}
-                  onChange={(e) => patchFamily(members, { status: e.target.value as Guest['status'] })}
+                  onChange={(e) => setFamilyStatus(members, e.target.value as Guest['status'])}
+                  title="Статус синхронизируется с анкетой: «Подтвердил/Отказ» записывают ответ за гостя, «Приглашён» сбрасывает его"
                 >
                   {(Object.keys(STATUS_LABELS) as Guest['status'][]).map((s) => (
                     <option key={s} value={s}>{STATUS_LABELS[s]}</option>
