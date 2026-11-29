@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { deleteRow, getRows, upsertRow, type Guest, type TableRow } from '../lib/db'
+import { inviteStage } from '../lib/invite'
 import { nextFreeSeat, oppositeSeat, seatCount, seatPos } from '../lib/seating'
 import { Section } from './Section'
 
@@ -103,6 +104,19 @@ export function SeatingTab() {
     }
   })
 
+  // индикатор статуса ответа у имени гостя: придёт / отказ / отправлено-ждём
+  const STAGE_DOT: Record<string, { cls: string; title: string }> = {
+    coming: { cls: 'gdot-coming', title: 'Придёт' },
+    declined: { cls: 'gdot-declined', title: 'Отказ' },
+    sent: { cls: 'gdot-wait', title: 'Приглашение отправлено — ждём ответа' },
+    answered: { cls: 'gdot-wait', title: 'Ответил, но без решения — уточните' },
+    none: { cls: 'gdot-none', title: 'Приглашение ещё не отправлено' },
+  }
+  const dot = (g: Guest) => {
+    const s = STAGE_DOT[inviteStage(g)]
+    return <i className={`gdot ${s.cls}`} title={s.title} />
+  }
+
   const chip = (g: Guest, seated: boolean) => (
     <span
       key={g.id}
@@ -121,6 +135,7 @@ export function SeatingTab() {
       onClick={() => setPicked(picked === g.id ? null : g.id)}
       title={seated ? 'Коснитесь, затем коснитесь свободного места, чтобы пересадить' : undefined}
     >
+      {dot(g)}
       {g.name}
       {seated && (
         <button
@@ -269,6 +284,7 @@ export function SeatingTab() {
                         }}
                         title={oppGuest ? `Напротив: ${oppGuest.name}` : undefined}
                       >
+                        {dot(g)}
                         {g.name || 'без имени'}
                         <button
                           className="chip-x"
@@ -298,6 +314,11 @@ export function SeatingTab() {
       </Section>
 
       <p className="hint">
+        Точки у имён: <span className="gdot gdot-coming" /> придёт ·{' '}
+        <span className="gdot gdot-declined" /> отказ ·{' '}
+        <span className="gdot gdot-wait" /> отправлено, ждём ответа ·{' '}
+        <span className="gdot gdot-none" /> не отправлено.
+        <br />
         На компьютере: перетащите имя на стол или на конкретное место за круглым столом.
         На телефоне: коснитесь имени, затем коснитесь стола или свободного места.
         «×» у имени убирает гостя из-за стола. Чтобы поменять гостей местами, коснитесь

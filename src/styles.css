@@ -265,6 +265,22 @@ body {
 /* гость придёт, но не выбрал блюда — пунктирная подсветка в рассадке */
 .chip.need-menu { border: 1px dashed #e07b39; background: #fff7ef; }
 
+/* точки статуса ответа у имён в рассадке */
+.gdot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 6px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+p .gdot { margin-right: 4px; }
+.gdot-coming { background: #4caf50; }
+.gdot-declined { background: #d9534f; }
+.gdot-wait { background: #e8a33d; }
+.gdot-none { background: transparent; border: 1.5px solid #c9bfb5; box-sizing: border-box; }
+
 /* ---------------- Сводка (гости) ---------------- */
 
 .stats-row {
