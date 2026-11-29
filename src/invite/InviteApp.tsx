@@ -501,7 +501,10 @@ export default function InviteApp() {
 
                   {willCome === true && (
                     <>
-                      <div className="q-hint q-menu-hint">Выберите меню — для каждого гостя отдельно</div>
+                      <div className="q-hint q-menu-hint">
+                        Выберите меню — для каждого гостя отдельно.
+                        <br />Если ещё не определились — можно оставить пустым, мы уточним позже.
+                      </div>
                       {memberChoices.map((m, idx) => (
                         <div className="q-block member-menu" key={idx}>
                           {memberChoices.length > 1 && <div className="q-title q-member-name">{m.name || `Гость ${idx + 1}`}</div>}

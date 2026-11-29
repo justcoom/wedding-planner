@@ -239,6 +239,32 @@ body {
 .summary-row:last-child { border-bottom: none; }
 .summary-row b { min-width: 24px; text-align: right; }
 
+/* предупреждение: неответивший гость близко к свадьбе */
+.badge.warn { background: #fdf3e7; color: #b26a1b; border: 1px solid #eccfa8; }
+
+/* аккордеон «Меню и напитки» в карточке гостя */
+.menu-fold { border-top: 1px dashed var(--border, #e5dcd3); margin-top: 8px; padding-top: 6px; }
+.menu-fold summary {
+  cursor: pointer;
+  user-select: none;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted, #8a7f76);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.menu-fold summary::-webkit-details-marker { display: none; }
+.menu-fold summary::before { content: '▸'; font-size: 10px; transition: transform 0.15s ease; }
+.menu-fold[open] summary::before { transform: rotate(90deg); }
+.menu-fold summary:hover { color: var(--text, #3c3630); }
+
+/* гость придёт, но не выбрал блюда — пунктирная подсветка в рассадке */
+.chip.need-menu { border: 1px dashed #e07b39; background: #fff7ef; }
+
 /* ---------------- Сводка (гости) ---------------- */
 
 .stats-row {
@@ -360,8 +386,6 @@ body {
   grid-template-columns: minmax(110px, 1.3fr) minmax(100px, 1fr) minmax(100px, 1fr) auto;
   gap: 6px;
   margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--border, #e5dcd3);
 }
 .member-row { display: contents; }
 .member-row .input { font-size: 13px; padding: 7px 9px; width: 100%; min-width: 0; }

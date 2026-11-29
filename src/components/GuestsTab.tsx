@@ -4,6 +4,7 @@ import {
   getRows,
   upsertRow,
   type Guest,
+  type Settings,
 } from '../lib/db'
 import { inviteStage, inviteUrl, STAGE_LABELS } from '../lib/invite'
 import { Section } from './Section'
@@ -59,6 +60,27 @@ export function GuestsTab() {
   const comingGuests = allGuests.filter((g) => g.rsvp_will_come === true)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [linksOpen, setLinksOpen] = useState(false)
+  const [query, setQuery] = useState('')
+  const [stageFilter, setStageFilter] = useState<'all' | 'coming' | 'declined' | 'noanswer'>('all')
+  // аккордеон «Меню»: на телефоне семьи по умолчанию свёрнуты, на компьютере — раскрыты
+  const [menuOpen, setMenuOpen] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(
+      families
+        .filter(
+          (f) =>
+            f.members.length > 1 &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(max-width: 640px)').matches,
+        )
+        .map((f) => [f.token, false]),
+    ),
+  )
+
+  // сколько дней осталось до свадьбы — для напоминаний о неответивших
+  const settings = getRows('settings')[0] as Settings | undefined
+  const daysLeft = settings?.event_date
+    ? Math.ceil((new Date(settings.event_date + 'T12:00:00').getTime() - Date.now()) / 86400000)
+    : null
 
   const copyInvite = (g: Guest) => {
     void navigator.clipboard.writeText(inviteUrl(g))
@@ -161,6 +183,17 @@ export function GuestsTab() {
     for (const m of members) deleteRow('guests', m.id)
   }
 
+  // поиск + фильтр по статусу ответа
+  const visibleFamilies = families.filter(({ members }) => {
+    const head = members[0]
+    const q = query.trim().toLowerCase()
+    if (q && !members.some((m) => m.name.toLowerCase().includes(q))) return false
+    if (stageFilter === 'coming') return head.rsvp_will_come === true
+    if (stageFilter === 'declined') return head.rsvp_will_come === false
+    if (stageFilter === 'noanswer') return !head.rsvp_answered_at
+    return true
+  })
+
   return (
     <div>
       <div className="stats-row">
@@ -188,6 +221,26 @@ export function GuestsTab() {
         </button>
       </div>
 
+      <div className="row-actions">
+        <input
+          className="input grow"
+          placeholder="Поиск по имени…"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+        <select
+          className="input"
+          value={stageFilter}
+          onChange={(e) => setStageFilter(e.target.value as typeof stageFilter)}
+          title="Фильтр по статусу ответа"
+        >
+          <option value="all">Все гости</option>
+          <option value="coming">Придут</option>
+          <option value="declined">Отказ</option>
+          <option value="noanswer">Не ответили</option>
+        </select>
+      </div>
+
       <Section title="Сводка по банкету">
         {comingGuests.length === 0 ? (
           <p className="hint">Пока нет ни одного «придёт» — сводка заполнится после ответов гостей.</p>
@@ -196,21 +249,27 @@ export function GuestsTab() {
             <div className="summary-cols">
               <div className="summary-col">
                 <h4>Салаты</h4>
-                {Object.entries(countBy(comingGuests.map((g) => g.salad))).map(([v, n]) => (
-                  <div className="summary-row" key={v}><span>{v}</span><b>{n}</b></div>
-                ))}
+                {Object.entries(countBy(comingGuests.map((g) => g.salad)))
+                  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'))
+                  .map(([v, n]) => (
+                    <div className="summary-row" key={v}><span>{v}</span><b>{n}</b></div>
+                  ))}
               </div>
               <div className="summary-col">
                 <h4>Горячее</h4>
-                {Object.entries(countBy(comingGuests.map((g) => g.main_dish))).map(([v, n]) => (
-                  <div className="summary-row" key={v}><span>{v}</span><b>{n}</b></div>
-                ))}
+                {Object.entries(countBy(comingGuests.map((g) => g.main_dish)))
+                  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'))
+                  .map(([v, n]) => (
+                    <div className="summary-row" key={v}><span>{v}</span><b>{n}</b></div>
+                  ))}
               </div>
               <div className="summary-col">
                 <h4>Напитки</h4>
-                {Object.entries(countBy(comingGuests.flatMap((g) => g.rsvp_drinks ?? []))).map(([v, n]) => (
-                  <div className="summary-row" key={v}><span>{v}</span><b>{n}</b></div>
-                ))}
+                {Object.entries(countBy(comingGuests.flatMap((g) => g.rsvp_drinks ?? [])))
+                  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ru'))
+                  .map(([v, n]) => (
+                    <div className="summary-row" key={v}><span>{v}</span><b>{n}</b></div>
+                  ))}
               </div>
             </div>
             <p className="hint">Считаются только гости со статусом «придёт» ({comingGuests.length} из {allGuests.length}).</p>
@@ -220,7 +279,10 @@ export function GuestsTab() {
 
       <Section title="Гости">
         {families.length === 0 && <p className="hint">Нажмите «+ Гость», чтобы добавить первого гостя.</p>}
-        {families.map(({ token, members }) => {
+        {families.length > 0 && visibleFamilies.length === 0 && (
+          <p className="hint">Никого не найдено — попробуйте изменить поиск или фильтр.</p>
+        )}
+        {visibleFamilies.map(({ token, members }) => {
           const head = members[0]
           const family = members.length > 1
           const table = tables.find((t) => t.id === head.table_id)
@@ -270,6 +332,14 @@ export function GuestsTab() {
                     ответ {new Date(head.rsvp_answered_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
                   </span>
                 )}
+                {!head.rsvp_answered_at && daysLeft !== null && daysLeft <= 14 && (
+                  <span
+                    className="badge warn"
+                    title={daysLeft >= 0 ? 'Гость ещё не ответил, до свадьбы осталось меньше двух недель' : 'Гость так и не ответил'}
+                  >
+                    ⚠ {daysLeft >= 0 ? `ответа нет · ${daysLeft} дн.` : 'ответа нет'}
+                  </span>
+                )}
               </div>
               {rsvpDetails && <div className="rsvp-details">{rsvpDetails}</div>}
               <div className="guest-fields">
@@ -311,8 +381,15 @@ export function GuestsTab() {
                 )}
               </div>
               {/* блюда: по строке на каждого члена, у семьи — с именами.
-                  Напитки показываем строкой под выбором (редактируются в анкете) */}
-              <div className={`member-rows${family ? '' : ' single'}`}>
+                  Напитки показываем строкой под выбором (редактируются в анкете).
+                  Секция складывается — на телефоне семьи по умолчанию свёрнуты */}
+              <details
+                className="menu-fold"
+                open={menuOpen[token] ?? true}
+                onToggle={(e) => setMenuOpen((p) => ({ ...p, [token]: (e.target as HTMLDetailsElement).open }))}
+              >
+                <summary>{family ? `Меню и напитки · ${members.length}` : 'Меню и напитки'}</summary>
+                <div className={`member-rows${family ? '' : ' single'}`}>
                   {members.map((m) => (
                     <div className="member-row" key={m.id}>
                       {m.id !== head.id ? (
@@ -340,6 +417,7 @@ export function GuestsTab() {
                     </div>
                   ))}
                 </div>
+              </details>
             </div>
           )
         })}

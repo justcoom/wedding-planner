@@ -106,7 +106,9 @@ export function SeatingTab() {
   const chip = (g: Guest, seated: boolean) => (
     <span
       key={g.id}
-      className={`chip draggable ${picked === g.id ? 'picked' : ''}`}
+      className={`chip draggable ${picked === g.id ? 'picked' : ''} ${
+        g.rsvp_will_come === true && (!g.salad || !g.main_dish) ? 'need-menu' : ''
+      }`}
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData('text/plain', g.id)
@@ -240,7 +242,9 @@ export function SeatingTab() {
                     return (
                       <span
                         key={i}
-                        className={`chip draggable seated ${picked === g.id ? 'picked' : ''}`}
+                        className={`chip draggable seated ${picked === g.id ? 'picked' : ''} ${
+                          g.rsvp_will_come === true && (!g.salad || !g.main_dish) ? 'need-menu' : ''
+                        }`}
                         style={{ left: `${pos.x}%`, top: `${pos.y}%` }}
                         draggable
                         onDragStart={(e) => {
@@ -298,6 +302,7 @@ export function SeatingTab() {
         На телефоне: коснитесь имени, затем коснитесь стола или свободного места.
         «×» у имени убирает гостя из-за стола. Чтобы поменять гостей местами, коснитесь
         одного и затем занятого места — они поменяются. Переполненные столы подсвечены красным.
+        <b> Пунктирная оранжевая обводка</b> — гость придёт, но ещё не выбрал салат или горячее.
       </p>
     </div>
   )
