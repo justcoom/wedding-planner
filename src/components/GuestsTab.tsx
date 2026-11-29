@@ -77,6 +77,15 @@ export function GuestsTab() {
   }
   const markSent = (g: Guest) => markSentToken(g.rsvp_token)
 
+  // сброс «отправлено»: бейдж «отправлено» кликабелен, у семьи — всем членам сразу
+  const unmarkSentToken = (token: string) => {
+    for (const x of getRows('guests')) {
+      if (x.rsvp_token === token && x.invite_sent_at) {
+        upsertRow('guests', { ...x, invite_sent_at: null })
+      }
+    }
+  }
+
   const locals = allGuests.filter((g) => g.category === 'local').length
   const outOfTown = allGuests.filter((g) => g.category === 'out').length
   const confirmed = allGuests.filter((g) => g.status === 'confirmed').length
@@ -242,6 +251,15 @@ export function GuestsTab() {
               </div>
               <div className="invite-badges">
                 <span className={`badge stage-${stage}`}>{STAGE_LABELS[stage]}</span>
+                {stage === 'sent' && (
+                  <button
+                    className="linklike"
+                    title="Случайно отметили? Сбросить на «не отправлено» (у всей семьи)"
+                    onClick={() => unmarkSentToken(token)}
+                  >
+                    сбросить
+                  </button>
+                )}
                 {family && (
                   <span className="badge family" title="Общая ссылка-приглашение на всю семью">
                     семья · {members.length}

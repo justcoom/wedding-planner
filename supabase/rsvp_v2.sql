@@ -12,7 +12,7 @@ security definer
 set search_path = public
 as $$
   select jsonb_build_object(
-    'will_come',   min(rsvp_will_come),
+    'will_come',   bool_or(rsvp_will_come),
     'note',        max(rsvp_note),
     'answered_at', max(rsvp_answered_at),
     'members', coalesce((
