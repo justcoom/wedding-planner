@@ -332,10 +332,10 @@ export function GuestsTab() {
                     ответ {new Date(head.rsvp_answered_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
                   </span>
                 )}
-                {!head.rsvp_answered_at && daysLeft !== null && daysLeft <= 14 && (
+                {!head.rsvp_answered_at && daysLeft !== null && daysLeft <= 30 && (
                   <span
                     className="badge warn"
-                    title={daysLeft >= 0 ? 'Гость ещё не ответил, до свадьбы осталось меньше двух недель' : 'Гость так и не ответил'}
+                    title={daysLeft >= 0 ? 'Гость ещё не ответил, до свадьбы осталось меньше месяца' : 'Гость так и не ответил'}
                   >
                     ⚠ {daysLeft >= 0 ? `ответа нет · ${daysLeft} дн.` : 'ответа нет'}
                   </span>
