@@ -224,6 +224,21 @@ body {
 
 .row-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
+/* ---------------- Сводка по банкету ---------------- */
+
+.summary-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.summary-col {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+  box-shadow: var(--shadow-sm);
+}
+.summary-col h4 { margin: 0 0 8px; font-size: 13px; }
+.summary-row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; font-size: 13px; border-bottom: 1px dashed var(--border); }
+.summary-row:last-child { border-bottom: none; }
+.summary-row b { min-width: 24px; text-align: right; }
+
 /* ---------------- Сводка (гости) ---------------- */
 
 .stats-row {

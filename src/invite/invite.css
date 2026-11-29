@@ -612,6 +612,10 @@ body {
 .q-block { margin-top: 40px; }
 .q-title { font-size: 21px; font-weight: 700; line-height: 1.35; margin-bottom: 18px; }
 .q-hint { font-size: 12px; font-weight: 300; opacity: 0.65; margin: -12px 0 16px; }
+.q-menu-hint { margin: -8px 0 20px; text-align: center; }
+.q-sub { font-size: 11px; font-weight: 300; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.6; margin: 20px 0 10px; }
+.q-member-name { font-style: italic; letter-spacing: 0.02em; text-transform: none; }
+.member-menu { border-top: 1px solid rgba(213, 189, 192, 0.25); padding-top: 18px; }
 
 /* напитки — чипсы в ряд, как в макете */
 .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

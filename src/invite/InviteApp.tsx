@@ -9,6 +9,9 @@ const supabase = createClient(
 )
 
 const DRINKS = ['шампанское', 'вино белое', 'вино красное', 'виски', 'самогон/водка', 'безалкогольные напитки']
+// меню — как во вкладке «Гости» планировщика
+const SALADS = ['с креветкой', 'мясной']
+const MAINS = ['рыба', 'стейк', 'медальоны']
 
 // дедлайн анкеты — поменяйте при необходимости
 const RSVP_DEADLINE = 'до 1 июля 2026 года'
@@ -30,12 +33,18 @@ const BASE = import.meta.env.BASE_URL
 // имена молодожёнов — на герое и в финале; имена гостей (из ссылки) — только в анкете
 const COUPLE_NAMES = ['Валерий', 'Анастасия']
 
+interface InvitationMember {
+  name: string
+  salad: string
+  main: string
+  drinks: string[]
+}
+
 interface Invitation {
-  guest_names: string[] | null
   will_come: boolean | null
-  drinks: string[] | null
   note: string | null
   answered_at: string | null
+  members: InvitationMember[] | null
 }
 
 function useCountdown(dateStr: string, timeStr: string) {
@@ -131,7 +140,7 @@ export default function InviteApp() {
   const [error, setError] = useState('')
 
   const [willCome, setWillCome] = useState<boolean | null>(null)
-  const [drinks, setDrinks] = useState<string[]>([])
+  const [memberChoices, setMemberChoices] = useState<InvitationMember[]>([])
   const [note, setNote] = useState('')
   const [look, setLook] = useState(0)
 
@@ -155,7 +164,14 @@ export default function InviteApp() {
       const inv = (Array.isArray(data) ? data[0] : data) as Invitation
       setInvitation(inv)
       if (inv.will_come !== null) setWillCome(inv.will_come)
-      setDrinks(inv.drinks ?? [])
+      setMemberChoices(
+        (inv.members ?? []).map((m) => ({
+          name: m.name,
+          salad: m.salad ?? '',
+          main: m.main ?? '',
+          drinks: m.drinks ?? [],
+        })),
+      )
       setNote(inv.note ?? '')
       if (inv.answered_at) setSent(true)
     })
@@ -164,7 +180,7 @@ export default function InviteApp() {
     })
   }, [token])
 
-  const names = invitation?.guest_names?.filter(Boolean) ?? []
+  const names = (invitation?.members ?? []).map((m) => m.name).filter(Boolean)
   const countdown = useCountdown(event?.event_date ?? '', INVITE_TIMING[0].time)
   const days = calendarDays(event?.event_date ?? '')
 
@@ -186,11 +202,13 @@ export default function InviteApp() {
     }
     setSending(true)
     setError('')
-    const { error: err } = await supabase.rpc('submit_rsvp', {
+    const { error: err } = await supabase.rpc('submit_rsvp_v2', {
       p_token: token,
       p_will_come: willCome,
-      p_drinks: willCome ? drinks : [],
       p_note: note,
+      p_members: willCome
+        ? memberChoices.map((m) => ({ name: m.name, salad: m.salad, main: m.main, drinks: m.drinks }))
+        : [],
     })
     setSending(false)
     if (err) setError('Не получилось отправить. Попробуйте ещё раз.')
@@ -209,8 +227,14 @@ export default function InviteApp() {
     )
   }
 
-  const toggleDrink = (d: string) =>
-    setDrinks((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]))
+  const toggleDrink = (idx: number, d: string) =>
+    setMemberChoices((prev) =>
+      prev.map((m, i) => {
+        if (i !== idx) return m
+        const drinks = m.drinks.includes(d) ? m.drinks.filter((x) => x !== d) : [...m.drinks, d]
+        return { ...m, drinks }
+      }),
+    )
 
   return (
     <div className="inv">
@@ -476,22 +500,62 @@ export default function InviteApp() {
                   </div>
 
                   {willCome === true && (
-                    <div className="q-block">
-                      <div className="q-title">Что предпочитаете из напитков?</div>
-                      <div className="q-hint">Можно выбрать несколько вариантов</div>
-                      <div className="chips">
-                        {DRINKS.map((d) => (
-                          <button
-                            type="button"
-                            key={d}
-                            className={`chip ${drinks.includes(d) ? 'on' : ''}`}
-                            onClick={() => toggleDrink(d)}
-                          >
-                            {d}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    <>
+                      <div className="q-hint q-menu-hint">Выберите меню — для каждого гостя отдельно</div>
+                      {memberChoices.map((m, idx) => (
+                        <div className="q-block member-menu" key={idx}>
+                          {memberChoices.length > 1 && <div className="q-title q-member-name">{m.name || `Гость ${idx + 1}`}</div>}
+                          <div className="q-sub">Салат</div>
+                          <div className="chips">
+                            {SALADS.map((s) => (
+                              <button
+                                type="button"
+                                key={s}
+                                className={`chip ${m.salad === s ? 'on' : ''}`}
+                                onClick={() =>
+                                  setMemberChoices((prev) =>
+                                    prev.map((x, i) => (i === idx ? { ...x, salad: x.salad === s ? '' : s } : x)),
+                                  )
+                                }
+                              >
+                                {s}
+                              </button>
+                            ))}
+                          </div>
+                          <div className="q-sub">Горячее</div>
+                          <div className="chips">
+                            {MAINS.map((mm) => (
+                              <button
+                                type="button"
+                                key={mm}
+                                className={`chip ${m.main === mm ? 'on' : ''}`}
+                                onClick={() =>
+                                  setMemberChoices((prev) =>
+                                    prev.map((x, i) => (i === idx ? { ...x, main: x.main === mm ? '' : mm } : x)),
+                                  )
+                                }
+                              >
+                                {mm}
+                              </button>
+                            ))}
+                          </div>
+                          <div className="q-sub">Напитки</div>
+                          <div className="q-hint">Можно выбрать несколько вариантов</div>
+                          <div className="chips">
+                            {DRINKS.map((d) => (
+                              <button
+                                type="button"
+                                key={d}
+                                className={`chip ${m.drinks.includes(d) ? 'on' : ''}`}
+                                onClick={() => toggleDrink(idx, d)}
+                              >
+                                {d}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </>
                   )}
 
                   <div className="q-block">

@@ -1,4 +1,4 @@
-import { deleteRow, getRows, upsertRow, type Contractor } from '../lib/db'
+import { deleteRow, getRows, upsertRow, type Contractor, type ExtraCost, type MenuItem, type Settings } from '../lib/db'
 import { Section } from './Section'
 
 const CATS = [
@@ -12,7 +12,19 @@ const money = (n: number) => Math.round(Number(n)).toLocaleString('ru-RU')
 export function BudgetTab() {
   const contractors = [...getRows('contractors')].sort((a, b) => a.category.localeCompare(b.category, 'ru'))
 
-  const total = contractors.reduce((s, c) => s + Number(c.total), 0)
+  // банкет подтягивается из раздела «Меню» (позиции + сервисный сбор + доп. расходы)
+  const menuItems = getRows('menu_items') as MenuItem[]
+  const settings = getRows('settings')[0] as Settings | undefined
+  const menuTotal = menuItems.reduce((s, i) => s + Number(i.qty) * Number(i.price), 0)
+  const menuService = (menuTotal * Number(settings?.service_percent ?? 0)) / 100
+  const menuExtras = (settings?.extras ?? []).reduce((s, e) => s + Number(e.amount), 0)
+  const banquet = menuTotal + menuService + menuExtras
+  const menuBySection = menuItems.reduce<Record<string, number>>((acc, i) => {
+    acc[i.section] = (acc[i.section] ?? 0) + Number(i.qty) * Number(i.price)
+    return acc
+  }, {})
+
+  const total = contractors.reduce((s, c) => s + Number(c.total), 0) + banquet
   const paid = contractors.reduce((s, c) => s + Number(c.paid), 0)
   const rest = total - paid
   const percent = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0
@@ -101,6 +113,20 @@ export function BudgetTab() {
             </div>
           )
         })}
+      </Section>
+
+      <Section title="Банкет (из меню)">
+        <p className="hint">
+          Суммы подтягиваются из раздела «Меню» и обновляются автоматически.
+          {menuService > 0 && ` Сервисный сбор ${settings?.service_percent}% — ${money(menuService)} ₽.`}
+        </p>
+        {Object.entries(menuBySection).map(([sec, sum]) => (
+          <div className="summary-row" key={sec}><span>{sec}</span><b>{money(sum)} ₽</b></div>
+        ))}
+        {menuExtras > 0 && (
+          <div className="summary-row"><span>Доп. расходы</span><b>{money(menuExtras)} ₽</b></div>
+        )}
+        <div className="summary-row"><span><b>Итого банкет</b></span><b>{money(banquet)} ₽</b></div>
       </Section>
     </div>
   )

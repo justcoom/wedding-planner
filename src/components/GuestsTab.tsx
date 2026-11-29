@@ -38,6 +38,15 @@ function groupFamilies(guests: Guest[]): Family[] {
   return families
 }
 
+/** Частотный словарь: пустые значения не считаем */
+function countBy(values: string[]): Record<string, number> {  const res: Record<string, number> = {}
+  for (const v of values) {
+    if (!v) continue
+    res[v] = (res[v] ?? 0) + 1
+  }
+  return res
+}
+
 export function GuestsTab() {
   const [guestSort, setGuestSort] = useState<'order' | 'alpha'>('order')
   const allGuests = getRows('guests')
@@ -46,6 +55,8 @@ export function GuestsTab() {
         a.members[0].name.localeCompare(b.members[0].name, 'ru'))
     : groupFamilies(allGuests)
   const tables = [...getRows('tables')].sort((a, b) => a.number - b.number)
+  // гости, которые придут — по ним считается сводка по банкету
+  const comingGuests = allGuests.filter((g) => g.rsvp_will_come === true)
   const [copiedId, setCopiedId] = useState<string | null>(null)
   const [linksOpen, setLinksOpen] = useState(false)
 
@@ -167,6 +178,36 @@ export function GuestsTab() {
           {guestSort === 'order' ? '↕ По алфавиту' : '↕ Как добавлены'}
         </button>
       </div>
+
+      <Section title="Сводка по банкету">
+        {comingGuests.length === 0 ? (
+          <p className="hint">Пока нет ни одного «придёт» — сводка заполнится после ответов гостей.</p>
+        ) : (
+          <>
+            <div className="summary-cols">
+              <div className="summary-col">
+                <h4>Салаты</h4>
+                {Object.entries(countBy(comingGuests.map((g) => g.salad))).map(([v, n]) => (
+                  <div className="summary-row" key={v}><span>{v}</span><b>{n}</b></div>
+                ))}
+              </div>
+              <div className="summary-col">
+                <h4>Горячее</h4>
+                {Object.entries(countBy(comingGuests.map((g) => g.main_dish))).map(([v, n]) => (
+                  <div className="summary-row" key={v}><span>{v}</span><b>{n}</b></div>
+                ))}
+              </div>
+              <div className="summary-col">
+                <h4>Напитки</h4>
+                {Object.entries(countBy(comingGuests.flatMap((g) => g.rsvp_drinks ?? []))).map(([v, n]) => (
+                  <div className="summary-row" key={v}><span>{v}</span><b>{n}</b></div>
+                ))}
+              </div>
+            </div>
+            <p className="hint">Считаются только гости со статусом «придёт» ({comingGuests.length} из {allGuests.length}).</p>
+          </>
+        )}
+      </Section>
 
       <Section title="Гости">
         {families.length === 0 && <p className="hint">Нажмите «+ Гость», чтобы добавить первого гостя.</p>}
