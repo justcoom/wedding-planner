@@ -238,7 +238,7 @@ export default function InviteApp() {
           </div>
           <button className="env-seal" onClick={openEnvelope} aria-label="Открыть приглашение">
             <span className="seal-wrap">
-              <img src={`${BASE}invite/cats-seal.png`} alt="" />
+              <img src={`${BASE}invite/cats-seal.jpg`} alt="" />
             </span>
           </button>
         </div>
@@ -351,11 +351,11 @@ export default function InviteApp() {
             {/* МЕСТО ВСТРЕЧИ */}
             <section className="sec reveal loc">
               <div className="loc-card">
-                <img className="loc-hand" src={`${BASE}invite/hand.png`} alt="" />
+                <img className="loc-hand" loading="lazy" src={`${BASE}invite/hand.png`} alt="" />
                 <div className="paper">
-                  <img className="paper-seal" src={`${BASE}invite/seal-gold.png`} alt="" />
+                  <img className="paper-seal" loading="lazy" src={`${BASE}invite/seal-gold.png`} alt="" />
                   <h2 className="scr wine-text">Место встречи</h2>
-                  <img className="paper-tent" src={`${BASE}invite/tent.png`} alt="Шатёр" />
+                  <img className="paper-tent" loading="lazy" src={`${BASE}invite/tent.jpg`} alt="Шатёр" />
                   <p className="loc-line">Банкетный зал «Аврора»</p>
                   <p className="loc-line">Санкт-Петербург, ул. Восстания, 23</p>
                   <p className="loc-line muted">По всем вопросам — организатор Мария</p>
@@ -410,8 +410,8 @@ export default function InviteApp() {
               <div className="looks-viewport">
                 <div className="looks-track" style={{ transform: `translateX(-${look * 100}%)` }}>
                   <img src={`${BASE}invite/look-1.jpg`} alt="Образ 1" />
-                  <img src={`${BASE}invite/look-2.jpg`} alt="Образ 2" />
-                  <img src={`${BASE}invite/look-3.jpg`} alt="Образ 3" />
+                  <img src={`${BASE}invite/look-2.jpg`} alt="Образ 2" loading="lazy" />
+                  <img src={`${BASE}invite/look-3.jpg`} alt="Образ 3" loading="lazy" />
                 </div>
               </div>
               <div className="looks-nav">
@@ -516,7 +516,7 @@ export default function InviteApp() {
 
             {/* ФИНАЛ */}
             <section className="finale">
-              <img className="finale-photo" src={`${BASE}invite/photo-finale.png`} alt="" />
+              <img className="finale-photo" loading="lazy" src={`${BASE}invite/photo-finale.jpg`} alt="" />
               <div className="finale-shade" />
               <div className="finale-caption">
                 <div className="finale-text scr">До скорой встречи!</div>

@@ -476,7 +476,7 @@ body {
   position: relative;
   background:
     linear-gradient(180deg, rgba(26, 5, 11, 0.74), rgba(26, 5, 11, 0.66) 40%, rgba(26, 5, 11, 0.8)),
-    url('/wedding-planner/invite/candles.png') center / cover no-repeat;
+    url('/wedding-planner/invite/candles.jpg') center / cover no-repeat;
   margin: 0 -22px;
   padding: 86px 22px 124px;
 }
