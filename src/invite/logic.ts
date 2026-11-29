@@ -28,7 +28,7 @@ export function calendarDays(dateStr: string): { dw: string; num: number; mon: s
 /** Иконка тайминга по смыслу пункта */
 export function timingIcon(action: string): string {
   const a = action.toLowerCase()
-  if (/сбор|финал|окончан/.test(a)) return `${BASE}invite/sketch-heart.png`
+  if (/сбор|финал|заверш|окончан/.test(a)) return `${BASE}invite/sketch-heart.png`
   if (/торт|десерт/.test(a)) return `${BASE}invite/sketch-cake.png`
   if (/банкет|посадка|ужин/.test(a)) return `${BASE}invite/sketch-plate.png`
   if (/церемон|венчан/.test(a)) return `${BASE}invite/sketch-rings.png`
