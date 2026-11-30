@@ -57,6 +57,7 @@ export function BudgetTab() {
         {contractors.length === 0 && (
           <p className="hint">Добавьте подрядчиков: площадка, фотограф, ведущий… Для каждого считаются предоплата и остаток.</p>
         )}
+        <div className="cards-grid">
         {contractors.map((c) => {
           const left = Number(c.total) - Number(c.paid)
           const pct = Number(c.total) > 0 ? Math.min(100, Math.round((Number(c.paid) / Number(c.total)) * 100)) : 0
@@ -113,6 +114,7 @@ export function BudgetTab() {
             </div>
           )
         })}
+        </div>
       </Section>
 
       <Section title="Банкет (из меню)">

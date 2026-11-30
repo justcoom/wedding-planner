@@ -26,6 +26,7 @@ export function TasksTab() {
 
       <Section title="Список дел">
         {tasks.length === 0 && <p className="hint">Пока задач нет.</p>}
+        <div className="cards-grid">
         {tasks.map((task) => (
           <div className="card compact task" key={task.id}>
             <input
@@ -50,6 +51,7 @@ export function TasksTab() {
             <button className="icon-btn" title="Удалить" onClick={() => deleteRow('tasks', task.id)}>🗑</button>
           </div>
         ))}
+        </div>
       </Section>
     </div>
   )

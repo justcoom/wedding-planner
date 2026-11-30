@@ -265,6 +265,18 @@ body {
 /* гость придёт, но не выбрал блюда — пунктирная подсветка в рассадке */
 .chip.need-menu { border: 1px dashed #e07b39; background: #fff7ef; }
 
+/* компактная кладка карточек в две колонки (Бюджет, Дела):
+   columns даёт masonry — карточки не растягиваются до высоты самой длинной в ряду */
+.cards-grid { columns: 2; column-gap: 12px; }
+.cards-grid > .card {
+  break-inside: avoid;
+  margin: 0 0 12px;
+  width: 100%;
+}
+@media (max-width: 900px) {
+  .cards-grid { columns: 1; }
+}
+
 /* точки статуса ответа у имён в рассадке */
 .gdot {
   display: inline-block;
