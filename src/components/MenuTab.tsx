@@ -1,13 +1,15 @@
 import { deleteRow, getRows, upsertRow, type ExtraCost, type MenuItem, type Settings } from '../lib/db'
-import { exportExcel } from '../lib/export'
+import { drinkPurchase } from '../lib/drinkCalc'
 import { NumberInput } from './NumberInput'
 import { Section } from './Section'
 
 const SECTIONS = ['Фуршет', 'Стол молодожёнов', 'Столы гостей', 'Салаты', 'Горячее', 'Напитки', 'Торт']
 
-export function MenuTab({ onPrint }: { onPrint: () => void }) {
+export function MenuTab() {
   const items = getRows('menu_items')
   const settings = getRows('settings')[0] as Settings | undefined
+  const comingCount = getRows('guests').filter((g) => g.rsvp_will_come === true).length
+  const purchase = drinkPurchase(getRows('guests').filter((g) => g.rsvp_will_come === true))
 
   if (!settings) return <p className="hint">Загрузка…</p>
 
@@ -84,6 +86,24 @@ export function MenuTab({ onPrint }: { onPrint: () => void }) {
               </div>
             ))}
             <button className="btn secondary" onClick={() => addItem(section)}>+ Позиция</button>
+
+            {/* закупка напитков: пересчёт выбора гостей в бутылки */}
+            {section === 'Напитки' && (
+              <div className="card drink-calc">
+                <b>Закупка напитков</b>
+                <p className="hint">
+                  Расчёт по гостям, которые придут ({comingCount} чел), по щедрым нормам.
+                  Нормы — константы в lib/drinkCalc.ts, подправишь под своё застолье.
+                </p>
+                {purchase.length === 0 ? (
+                  <p className="hint">Гости ещё не выбирали напитки — расчёт появится после первых ответов.</p>
+                ) : (
+                  purchase.map((d) => (
+                    <div className="summary-row" key={d.name}><span>{d.name}</span><b>{d.amount} {d.unit}</b></div>
+                  ))
+                )}
+              </div>
+            )}
           </Section>
         )
       })}
@@ -103,11 +123,6 @@ export function MenuTab({ onPrint }: { onPrint: () => void }) {
         ))}
         <button className="btn secondary" onClick={addExtra}>+ Расход</button>
       </Section>
-
-      <div className="row-actions">
-        <button className="btn" onClick={exportExcel}>⬇ Excel: гости, смета, тайминг</button>
-        <button className="btn secondary" onClick={onPrint}>🖨 Смета и тайминг (PDF)</button>
-      </div>
 
       <div className="card totals">
         <div className="total-row"><span>Меню</span><b>{money(itemsTotal)} ₽</b></div>

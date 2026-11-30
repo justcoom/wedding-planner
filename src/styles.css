@@ -301,6 +301,100 @@ p .gdot { margin-right: 4px; }
 .gdot-wait { background: #e8a33d; }
 .gdot-none { background: transparent; border: 1.5px solid #c9bfb5; box-sizing: border-box; }
 
+/* ---------- центр экспорта в хедере ---------- */
+.export-wrap { position: relative; }
+.export-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 50;
+  background: var(--card, #fff);
+  border: 1px solid var(--border, #e5dcd3);
+  border-radius: var(--radius, 10px);
+  box-shadow: var(--shadow-lg, 0 8px 30px rgba(0,0,0,0.15));
+  display: flex;
+  flex-direction: column;
+  min-width: 260px;
+  overflow: hidden;
+}
+.export-menu button {
+  border: none;
+  background: none;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.export-menu button:hover { background: var(--hover, #f7f1ec); }
+
+/* ---------- дашборд «Обзор» ---------- */
+.dash-hero {
+  background: linear-gradient(135deg, #4d1420, var(--wine, #5c1a26));
+  color: #fdf6ee;
+  border-radius: var(--radius, 12px);
+  padding: 18px 20px;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  box-shadow: var(--shadow-sm);
+}
+.dash-days { font-size: 44px; font-weight: 700; line-height: 1; }
+.dash-days-label { font-size: 14px; opacity: 0.9; }
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.dash-tile {
+  background: var(--card, #fff);
+  border: 1px solid var(--border, #e5dcd3);
+  border-radius: var(--radius, 10px);
+  box-shadow: var(--shadow-sm);
+  padding: 14px 12px;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font: inherit;
+  animation: fadeUp 0.35s ease both;
+}
+.dash-tile b { font-size: 24px; }
+.dash-tile span { font-size: 13px; color: var(--text, #3c3630); }
+.dash-tile small { font-size: 11.5px; color: var(--muted, #8a7f76); }
+.dash-tile:hover { border-color: var(--wine, #5c1a26); }
+
+/* дедлайны дел */
+.task-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.task-meta .owner { flex: 1; min-width: 120px; }
+.task-meta .due { width: auto; font-size: 12px; padding: 5px 8px; }
+.due-badge { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.due-badge.late { background: #fbe9e7; color: #b3261e; }
+.due-badge.soon { background: #fdf3e7; color: #b26a1b; }
+
+/* меню-карточки для печати */
+.menu-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.menu-card {
+  border: 1px dashed #c9bfb5;
+  border-radius: 8px;
+  padding: 12px 14px;
+  break-inside: avoid;
+}
+.mc-name { font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+.mc-table { font-size: 11px; color: #8a7f76; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+.mc-row { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; padding: 2px 0; border-bottom: 1px dotted #e5dcd3; }
+.mc-row span { color: #8a7f76; }
+/* рассадка на печать */
+.seating-table { margin-bottom: 14px; break-inside: avoid; }
+.st-title { margin: 0 0 4px; font-size: 15px; }
+.st-count { font-weight: 400; color: #8a7f76; }
+.st-list { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.7; }
+.st-seat { color: #8a7f76; }
+
+/* блок закупки напитков в меню */
+.drink-calc { margin-top: 8px; }
+
 /* ---------------- Сводка (гости) ---------------- */
 
 .stats-row {

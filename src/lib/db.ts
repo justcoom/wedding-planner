@@ -56,6 +56,7 @@ export interface Task {
   title: string
   assignee: string
   done: boolean
+  due_date?: string | null
   created_at?: string
 }
 

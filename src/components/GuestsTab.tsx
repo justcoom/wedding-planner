@@ -6,7 +6,7 @@ import {
   type Guest,
   type Settings,
 } from '../lib/db'
-import { inviteStage, inviteUrl, STAGE_LABELS } from '../lib/invite'
+import { inviteStage, inviteUrl, reminderText, STAGE_LABELS } from '../lib/invite'
 import { Section } from './Section'
 import { InviteLinksModal } from './InviteLinksModal'
 
@@ -42,7 +42,7 @@ function countBy(values: string[]): Record<string, number> {  const res: Record<
   return res
 }
 
-export function GuestsTab() {
+export function GuestsTab({ presetStage = 'all' }: { presetStage?: 'all' | 'noanswer' }) {
   const [guestSort, setGuestSort] = useState<'order' | 'alpha'>('order')
   const allGuests = getRows('guests')
   // «как добавлены» = свежие семьи сверху; «по алфавиту» — по имени
@@ -55,9 +55,10 @@ export function GuestsTab() {
   // гости, которые придут — по ним считается сводка по банкету
   const comingGuests = allGuests.filter((g) => g.rsvp_will_come === true)
   const [copiedId, setCopiedId] = useState<string | null>(null)
+  const [remindedId, setRemindedId] = useState<string | null>(null)
   const [linksOpen, setLinksOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [stageFilter, setStageFilter] = useState<'all' | 'coming' | 'declined' | 'noanswer'>('all')
+  const [stageFilter, setStageFilter] = useState<'all' | 'coming' | 'declined' | 'noanswer'>(presetStage)
   // аккордеон «Меню»: на телефоне семьи по умолчанию свёрнуты, на компьютере — раскрыты
   const [menuOpen, setMenuOpen] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
@@ -94,6 +95,14 @@ export function GuestsTab() {
     }
   }
   const markSent = (g: Guest) => markSentToken(g.rsvp_token)
+
+  // напоминание: готовый текст + персональная ссылка — в буфер для WhatsApp/Telegram
+  const remindFamily = (members: Guest[]) => {
+    const head = members[0]
+    void navigator.clipboard.writeText(reminderText(members.map((m) => m.name), inviteUrl(head)))
+    setRemindedId(head.id)
+    setTimeout(() => setRemindedId(null), 1500)
+  }
 
   // сброс «отправлено»: бейдж «отправлено» кликабелен, у семьи — всем членам сразу
   const unmarkSentToken = (token: string) => {
@@ -343,6 +352,15 @@ export function GuestsTab() {
                   <span className="hint">
                     ответ {new Date(head.rsvp_answered_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
                   </span>
+                )}
+                {!head.rsvp_answered_at && (
+                  <button
+                    className="linklike"
+                    title="Скопировать готовое напоминание с персональной ссылкой (для WhatsApp/Telegram)"
+                    onClick={() => remindFamily(members)}
+                  >
+                    {remindedId === head.id ? '✓ скопировано' : '✉ напомнить'}
+                  </button>
                 )}
                 {!head.rsvp_answered_at && daysLeft !== null && daysLeft <= 30 && (
                   <span

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   getSaveState,
   getLastDeleted,
+  getRows,
   loadAll,
   onAuthChange,
   getSession,
@@ -15,6 +16,7 @@ import {
   type SaveState,
   type Session,
 } from './lib/db'
+import { exportExcel } from './lib/export'
 import { AuthScreen } from './components/AuthScreen'
 import { GuestsTab } from './components/GuestsTab'
 import { MenuTab } from './components/MenuTab'
@@ -22,10 +24,14 @@ import { BudgetTab } from './components/BudgetTab'
 import { TimelineTab } from './components/TimelineTab'
 import { TasksTab } from './components/TasksTab'
 import { SeatingTab } from './components/SeatingTab'
+import { DashboardTab } from './components/DashboardTab'
 import { PrintSheet } from './components/PrintSheet'
+import { PrintMenuCards } from './components/PrintMenuCards'
+import { PrintSeating } from './components/PrintSeating'
 import { HistoryPanel } from './components/HistoryPanel'
 
 const TABS = [
+  { id: 'dash', label: 'Обзор', icon: '🏠' },
   { id: 'guests', label: 'Гости', icon: '👥' },
   { id: 'menu', label: 'Меню', icon: '🍽' },
   { id: 'seating', label: 'Рассадка', icon: '🪑' },
@@ -54,10 +60,15 @@ export default function App() {
   // вкладка живёт в URL (#guests, #menu, …) — переживает перезагрузку и шарится ссылкой
   const [tab, setTabState] = useState<TabId>(() => {
     const h = window.location.hash.replace('#', '')
-    return (TABS.some((t) => t.id === h) ? h : 'guests') as TabId
+    return (TABS.some((t) => t.id === h) ? h : 'dash') as TabId
   })
   const [showPrint, setShowPrint] = useState(false)
+  const [showMenuCards, setShowMenuCards] = useState(false)
+  const [showSeating, setShowSeating] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
   const [historyOpen, setHistoryOpen] = useState(false)
+  // предустановка фильтра гостей при переходе с дашборда
+  const [guestsPreset, setGuestsPreset] = useState<'all' | 'noanswer'>('all')
   const [updateReady, setUpdateReady] = useState(false)
   const [snack, setSnack] = useState<DeletedInfo | null>(null)
   const lastSeenDeleteRef = useRef(0)
@@ -152,14 +163,31 @@ export default function App() {
           <div className="header-title">💍 Свадьба</div>
           <div className="header-right">
             <div className={`save-badge save-${save}`}>{SAVE_LABELS[save]}</div>
+            {/* центр экспорта: печать, PDF и Excel — в одном месте */}
+            <div className="export-wrap">
+              <button
+                className="logout-btn"
+                title="Печать, PDF и Excel"
+                onClick={() => setExportOpen((o) => !o)}
+              >⤓</button>
+              {exportOpen && (
+                <div className="export-menu" onMouseLeave={() => setExportOpen(false)}>
+                  <button onClick={() => { setExportOpen(false); exportExcel() }}>⬇ Excel: гости, смета, тайминг</button>
+                  <button onClick={() => { setExportOpen(false); setShowPrint(true) }}>🖨 Смета и тайминг (PDF)</button>
+                  <button onClick={() => { setExportOpen(false); setShowMenuCards(true) }}>🍽 Меню-карточки гостей</button>
+                  <button onClick={() => { setExportOpen(false); setShowSeating(true) }}>🪑 Схема рассадки</button>
+                </div>
+              )}
+            </div>
             <button className="logout-btn" title="История изменений" onClick={() => setHistoryOpen(true)}>🕘</button>
             <button className="logout-btn" title="Выйти" onClick={() => void signOutAndReset()}>⎋</button>
           </div>
         </header>
 
         <main className="content">
-          {tab === 'guests' && <GuestsTab />}
-          {tab === 'menu' && <MenuTab onPrint={() => setShowPrint(true)} />}
+          {tab === 'dash' && <DashboardTab onGo={(t, preset) => { setGuestsPreset(preset ?? 'all'); setTab(t) }} />}
+          {tab === 'guests' && <GuestsTab presetStage={guestsPreset} />}
+          {tab === 'menu' && <MenuTab />}
           {tab === 'seating' && <SeatingTab />}
           {tab === 'budget' && <BudgetTab />}
           {tab === 'timeline' && <TimelineTab />}
@@ -204,6 +232,8 @@ export default function App() {
       </div>
 
       {showPrint && <PrintSheet onClose={() => setShowPrint(false)} />}
+      {showMenuCards && <PrintMenuCards onClose={() => setShowMenuCards(false)} />}
+      {showSeating && <PrintSeating onClose={() => setShowSeating(false)} />}
       {historyOpen && <HistoryPanel onClose={() => setHistoryOpen(false)} />}
     </>
   )
