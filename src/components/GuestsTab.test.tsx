@@ -236,10 +236,11 @@ describe('GuestsTab: порядок и сортировка', () => {
     const names = () =>
       (screen.getAllByPlaceholderText('ФИО гостя') as HTMLInputElement[]).map((i) => i.value)
 
-    fireEvent.click(screen.getByText('↕ По алфавиту'))
+    // кнопка показывает ТЕКУЩИЙ режим; клик переключает на другой
+    fireEvent.click(screen.getByText('↕ Как добавлены')) // → по алфавиту
     expect(names()).toEqual(['Антонов Антон', 'Яковлев Яков'])
 
-    fireEvent.click(screen.getByText('↕ Как добавлены'))
+    fireEvent.click(screen.getByText('↕ По алфавиту')) // → как добавлены
     expect(names()).toEqual(['Яковлев Яков', 'Антонов Антон'])
   })
 })
