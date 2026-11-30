@@ -24,6 +24,7 @@ export interface Guest {
   rsvp_drinks: string[] | null
   rsvp_note: string | null
   rsvp_answered_at: string | null
+  created_at?: string
 }
 
 export interface TableRow {

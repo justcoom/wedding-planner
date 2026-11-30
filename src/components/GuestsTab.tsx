@@ -45,10 +45,12 @@ function countBy(values: string[]): Record<string, number> {  const res: Record<
 export function GuestsTab() {
   const [guestSort, setGuestSort] = useState<'order' | 'alpha'>('order')
   const allGuests = getRows('guests')
+  // «как добавлены» = свежие семьи сверху; «по алфавиту» — по имени
   const families = guestSort === 'alpha'
     ? [...groupFamilies(allGuests)].sort((a, b) =>
         a.members[0].name.localeCompare(b.members[0].name, 'ru'))
-    : groupFamilies(allGuests)
+    : [...groupFamilies(allGuests)].sort((a, b) =>
+        String(b.members[0].created_at ?? '').localeCompare(String(a.members[0].created_at ?? '')))
   const tables = [...getRows('tables')].sort((a, b) => a.number - b.number)
   // гости, которые придут — по ним считается сводка по банкету
   const comingGuests = allGuests.filter((g) => g.rsvp_will_come === true)
@@ -211,7 +213,7 @@ export function GuestsTab() {
           onClick={() => setGuestSort((s) => (s === 'order' ? 'alpha' : 'order'))}
           title="Порядок отображения гостей"
         >
-          {guestSort === 'order' ? '↕ По алфавиту' : '↕ Как добавлены'}
+          {guestSort === 'order' ? '↕ Как добавлены' : '↕ По алфавиту'}
         </button>
       </div>
 
