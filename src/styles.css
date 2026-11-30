@@ -407,15 +407,15 @@ p .gdot { margin-right: 4px; }
 .guest-fields .input { font-size: 13px; padding: 7px 9px; width: 100%; }
 
 /* строки блюд членов семьи внутри одной карточки.
-   ВАЖНО: сетка общая на все строки (member-row = display:contents),
-   иначе у каждой строки свои fr-колонки и они не совпадают по ширине */
-.member-rows {
+   У каждой строки одинаковый шаблон колонок, последняя (корзина) — фиксированной
+   ширины: тогда колонки совпадают между строками даже там, где корзины нет */
+.member-rows { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.member-row {
   display: grid;
-  grid-template-columns: minmax(110px, 1.3fr) minmax(100px, 1fr) minmax(100px, 1fr) auto;
+  grid-template-columns: minmax(110px, 1.3fr) minmax(100px, 1fr) minmax(100px, 1fr) 34px;
   gap: 6px;
-  margin-top: 8px;
+  align-items: center;
 }
-.member-row { display: contents; }
 .member-row .input { font-size: 13px; padding: 7px 9px; width: 100%; min-width: 0; }
 .member-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 2px; }
 .member-row .icon-btn { justify-self: end; }
@@ -426,10 +426,10 @@ p .gdot { margin-right: 4px; }
   padding-left: 2px;
   margin-top: -2px;
 }
-.member-rows.single { grid-template-columns: 1fr 1fr; }
+.member-rows.single .member-row { grid-template-columns: 1fr 1fr; }
 @media (max-width: 640px) {
   .member-row .input.name, .member-label, .member-drinks { grid-column: 1 / -1; }
-  .member-rows.single { grid-template-columns: 1fr 1fr; }
+  .member-rows.single .member-row { grid-template-columns: 1fr 1fr; }
 }
 
 .inline-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
