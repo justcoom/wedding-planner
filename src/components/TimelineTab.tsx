@@ -2,12 +2,12 @@ import { deleteRow, getRows, upsertRow, type TimelineItem } from '../lib/db'
 import { Section } from './Section'
 
 export function TimelineTab() {
+  // пункты по времени; новый пункт создаётся с пустым временем — встаёт первым,
+  // а после заполнения времени сам встаёт на своё место в хронологии
   const items = [...getRows('timeline')].sort((a, b) => a.time.localeCompare(b.time))
 
   const add = () => {
-    const last = items[items.length - 1]
-    const nextTime = last ? advanceTime(last.time, 30) : '16:00'
-    const item: TimelineItem = { id: crypto.randomUUID(), time: nextTime, action: '', owner: '' }
+    const item: TimelineItem = { id: crypto.randomUUID(), time: '', action: '', owner: '' }
     upsertRow('timeline', item)
   }
 
@@ -48,8 +48,3 @@ export function TimelineTab() {
   )
 }
 
-function advanceTime(time: string, minutes: number): string {
-  const [h, m] = time.split(':').map(Number)
-  const total = (h * 60 + m + minutes) % (24 * 60)
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
-}

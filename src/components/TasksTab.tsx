@@ -2,7 +2,10 @@ import { deleteRow, getRows, upsertRow, type Task } from '../lib/db'
 import { Section } from './Section'
 
 export function TasksTab() {
-  const tasks = [...getRows('tasks')].sort((a, b) => Number(a.done) - Number(b.done))
+  // невыполненные сверху, внутри группы — свежие первыми
+  const tasks = [...getRows('tasks')].sort(
+    (a, b) => Number(a.done) - Number(b.done) || String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')),
+  )
   const done = tasks.filter((t) => t.done).length
   const percent = tasks.length ? Math.round((done / tasks.length) * 100) : 0
 

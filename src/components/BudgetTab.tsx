@@ -10,7 +10,10 @@ const CATS = [
 const money = (n: number) => Math.round(Number(n)).toLocaleString('ru-RU')
 
 export function BudgetTab() {
-  const contractors = [...getRows('contractors')].sort((a, b) => a.category.localeCompare(b.category, 'ru'))
+  // свежие подрядчики сверху; категория остаётся видна в селекте карточки
+  const contractors = [...getRows('contractors')].sort((a, b) =>
+    String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')),
+  )
 
   // банкет подтягивается из раздела «Меню» (позиции + сервисный сбор + доп. расходы)
   const menuItems = getRows('menu_items') as MenuItem[]

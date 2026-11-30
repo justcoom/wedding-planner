@@ -47,6 +47,7 @@ export interface TimelineItem {
   time: string
   action: string
   owner: string
+  created_at?: string
 }
 
 export interface Task {
@@ -54,6 +55,7 @@ export interface Task {
   title: string
   assignee: string
   done: boolean
+  created_at?: string
 }
 
 export interface Contractor {
@@ -64,6 +66,7 @@ export interface Contractor {
   paid: number
   contact: string
   notes: string
+  created_at?: string
 }
 
 export interface ExtraCost {
@@ -240,11 +243,12 @@ export async function flush(): Promise<void> {
 
 export function upsertRow<T extends TableName>(table: T, row: RowMap[T][number]) {
   const list = cache[table] as AnyRow[]
-  // меняем на месте — порядок карточек в списках не прыгает при редактировании
+  // меняем на месте — порядок карточек в списках не прыгает при редактировании;
+  // для новых строк проставляем created_at — по нему списки держат «новые сверху»
   cache[table] = (
     list.some((r) => r.id === row.id)
       ? list.map((r) => (r.id === row.id ? row : r))
-      : [...list, row]
+      : [...list, { ...(row as object), created_at: (row as { created_at?: string }).created_at ?? new Date().toISOString() }]
   ) as never
   enqueueUpsert(table, row)
 }
@@ -298,7 +302,16 @@ export function undoDelete(): boolean {
 export async function loadAll(): Promise<void> {
   saveState = 'saving'
   emit()
-  const results = await Promise.allSettled(TABLE_NAMES.map((t) => supabase.from(t).select('*')))
+  const results = await Promise.allSettled(
+    TABLE_NAMES.map((t) =>
+      supabase
+        .from(t)
+        .select('*')
+        // стабильный порядок: старые раньше новых; новые вкладки сортируют как «новые сверху»
+        .order('created_at', { ascending: true })
+        .order('id', { ascending: true }),
+    ),
+  )
   let settingsConfirmedEmpty = false
   results.forEach((res, i) => {
     if (res.status === 'fulfilled' && !res.value.error) {
