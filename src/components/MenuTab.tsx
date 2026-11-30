@@ -1,5 +1,6 @@
 import { deleteRow, getRows, upsertRow, type ExtraCost, type MenuItem, type Settings } from '../lib/db'
 import { exportExcel } from '../lib/export'
+import { NumberInput } from './NumberInput'
 import { Section } from './Section'
 
 const SECTIONS = ['Фуршет', 'Стол молодожёнов', 'Столы гостей', 'Салаты', 'Горячее', 'Напитки', 'Торт']
@@ -53,13 +54,11 @@ export function MenuTab({ onPrint }: { onPrint: () => void }) {
           </label>
           <label className="field">
             <span>Обслуживание, %</span>
-            <input className="input" type="number" min={0} value={settings.service_percent}
-              onChange={(e) => patchSettings({ service_percent: Number(e.target.value) || 0 })} />
+            <NumberInput className="input" value={Number(settings.service_percent)} onCommit={(n) => patchSettings({ service_percent: n })} />
           </label>
           <label className="field">
             <span>Персон для «на человека»</span>
-            <input className="input" type="number" min={1} value={settings.person_count}
-              onChange={(e) => patchSettings({ person_count: Number(e.target.value) || 1 })} />
+            <NumberInput className="input" min={1} placeholder="1" value={Number(settings.person_count)} onCommit={(n) => patchSettings({ person_count: n })} />
           </label>
         </div>
       </div>
@@ -78,18 +77,8 @@ export function MenuTab({ onPrint }: { onPrint: () => void }) {
                   placeholder="Наименование"
                   onChange={(e) => patchItem(item, { name: e.target.value })}
                 />
-                <input
-                  className="input num"
-                  type="number" min={0} step="0.5"
-                  value={item.qty}
-                  onChange={(e) => patchItem(item, { qty: Number(e.target.value) })}
-                />
-                <input
-                  className="input num"
-                  type="number" min={0}
-                  value={item.price}
-                  onChange={(e) => patchItem(item, { price: Number(e.target.value) })}
-                />
+                <NumberInput className="input num" step={0.5} value={Number(item.qty)} onCommit={(n) => patchItem(item, { qty: n })} />
+                <NumberInput className="input num" value={Number(item.price)} onCommit={(n) => patchItem(item, { price: n })} />
                 <span className="amount">{money(Number(item.qty) * Number(item.price))}</span>
                 <button className="icon-btn" title="Удалить" onClick={() => deleteRow('menu_items', item.id)}>🗑</button>
               </div>
@@ -108,12 +97,7 @@ export function MenuTab({ onPrint }: { onPrint: () => void }) {
               placeholder="Например: Подиум"
               onChange={(e) => patchExtra(extra, { title: e.target.value })}
             />
-            <input
-              className="input num"
-              type="number" min={0}
-              value={extra.amount}
-              onChange={(e) => patchExtra(extra, { amount: Number(e.target.value) || 0 })}
-            />
+            <NumberInput className="input num" value={Number(extra.amount)} onCommit={(n) => patchExtra(extra, { amount: n })} />
             <button className="icon-btn" title="Удалить" onClick={() => removeExtra(extra.id)}>🗑</button>
           </div>
         ))}

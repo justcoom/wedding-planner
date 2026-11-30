@@ -13,12 +13,6 @@ import { InviteLinksModal } from './InviteLinksModal'
 const SALADS = ['с креветкой', 'мясной']
 const MAINS = ['рыба', 'стейк', 'медальоны']
 
-const STATUS_LABELS: Record<Guest['status'], string> = {
-  invited: 'Приглашён',
-  confirmed: 'Подтвердил',
-  declined: 'Отказ',
-}
-
 /** Семья = одна карточка: группируем гостей по общему rsvp_token, порядок — как добавлены */
 interface Family {
   token: string
@@ -121,8 +115,8 @@ export function GuestsTab() {
     name: '',
     category: 'local',
     status: 'invited',
-    salad: SALADS[0],
-    main_dish: MAINS[0],
+    salad: '',
+    main_dish: '',
     table_id: null,
     seat: null,
     notes: '',
@@ -309,7 +303,23 @@ export function GuestsTab() {
                 </button>
               </div>
               <div className="invite-badges">
-                <span className={`badge stage-${stage}`}>{STAGE_LABELS[stage]}</span>
+                {(() => {
+                  // клик по бейджу = ручная отметка ответа: «придёт» → «отказ» → сброс
+                  const next = stage === 'coming' ? 'declined' : stage === 'declined' ? 'invited' : 'confirmed'
+                  const hint =
+                    stage === 'coming' ? 'Клик: поменять на «отказ»'
+                    : stage === 'declined' ? 'Клик: сбросить ответ (вернуть в «не ответил»)'
+                    : 'Клик: отметить «придёт» вручную'
+                  return (
+                    <button
+                      className={`badge stage-${stage} badge-btn`}
+                      title={hint}
+                      onClick={() => setFamilyStatus(members, next as Guest['status'])}
+                    >
+                      {STAGE_LABELS[stage]}
+                    </button>
+                  )
+                })()}
                 {stage === 'sent' && (
                   <button
                     className="linklike"
@@ -353,16 +363,6 @@ export function GuestsTab() {
                 </select>
                 <select
                   className="input"
-                  value={head.status}
-                  onChange={(e) => setFamilyStatus(members, e.target.value as Guest['status'])}
-                  title="Статус синхронизируется с анкетой: «Подтвердил/Отказ» записывают ответ за гостя, «Приглашён» сбрасывает его"
-                >
-                  {(Object.keys(STATUS_LABELS) as Guest['status'][]).map((s) => (
-                    <option key={s} value={s}>{STATUS_LABELS[s]}</option>
-                  ))}
-                </select>
-                <select
-                  className="input"
                   value={head.table_id ?? ''}
                   onChange={(e) => {
                     // каждый член семьи садится независимо
@@ -403,9 +403,11 @@ export function GuestsTab() {
                         <span className="hint member-label">{head.name || 'Глава семьи'}</span>
                       ) : null}
                       <select className="input" value={m.salad} onChange={(e) => patch(m, { salad: e.target.value })}>
+                        <option value="">Салат: не выбран</option>
                         {SALADS.map((s) => <option key={s} value={s}>Салат: {s}</option>)}
                       </select>
                       <select className="input" value={m.main_dish} onChange={(e) => patch(m, { main_dish: e.target.value })}>
+                        <option value="">Горячее: не выбрано</option>
                         {MAINS.map((mm) => <option key={mm} value={mm}>Горячее: {mm}</option>)}
                       </select>
                       {m.id !== head.id && (

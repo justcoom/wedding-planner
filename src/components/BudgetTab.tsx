@@ -1,4 +1,5 @@
 import { deleteRow, getRows, upsertRow, type Contractor, type ExtraCost, type MenuItem, type Settings } from '../lib/db'
+import { NumberInput } from './NumberInput'
 import { Section } from './Section'
 
 const CATS = [
@@ -91,20 +92,18 @@ export function BudgetTab() {
               <div className="contractor-money">
                 <label className="inline-label">
                   Стоимость
-                  <input
+                  <NumberInput
                     className="input num wide"
-                    type="number" min={0}
-                    value={c.total}
-                    onChange={(e) => patch(c, { total: Number(e.target.value) })}
+                    value={Number(c.total)}
+                    onCommit={(n) => patch(c, { total: n })}
                   />
                 </label>
                 <label className="inline-label">
                   Внесено
-                  <input
+                  <NumberInput
                     className="input num wide"
-                    type="number" min={0}
-                    value={c.paid}
-                    onChange={(e) => patch(c, { paid: Number(e.target.value) })}
+                    value={Number(c.paid)}
+                    onCommit={(n) => patch(c, { paid: n })}
                   />
                 </label>
                 <span className={left > 0 ? 'left-badge due' : 'left-badge ok'}>

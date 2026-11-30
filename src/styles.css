@@ -242,6 +242,14 @@ body {
 /* предупреждение: неответивший гость близко к свадьбе */
 .badge.warn { background: #fdf3e7; color: #b26a1b; border: 1px solid #eccfa8; }
 
+/* кликабельный бейдж статуса (ручная отметка ответа) */
+.badge-btn {
+  cursor: pointer;
+  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
 /* аккордеон «Меню и напитки» в карточке гостя */
 .menu-fold { border-top: 1px dashed var(--border, #e5dcd3); margin-top: 8px; padding-top: 6px; }
 .menu-fold summary {
