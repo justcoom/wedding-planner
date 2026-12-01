@@ -55,7 +55,6 @@ export function GuestsTab({ presetStage = 'all' }: { presetStage?: 'all' | 'noan
   // гости, которые придут — по ним считается сводка по банкету
   const comingGuests = allGuests.filter((g) => g.rsvp_will_come === true)
   const [copiedId, setCopiedId] = useState<string | null>(null)
-  const [remindedId, setRemindedId] = useState<string | null>(null)
   const [linksOpen, setLinksOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [stageFilter, setStageFilter] = useState<'all' | 'coming' | 'declined' | 'noanswer'>(presetStage)
@@ -80,7 +79,9 @@ export function GuestsTab({ presetStage = 'all' }: { presetStage?: 'all' | 'noan
     : null
 
   const copyInvite = (g: Guest) => {
-    void navigator.clipboard.writeText(inviteUrl(g))
+    // копируем не голую ссылку, а универсальный текст с именами всей семьи
+    const members = getRows('guests').filter((x) => x.rsvp_token === g.rsvp_token)
+    void navigator.clipboard.writeText(reminderText(members.map((m) => m.name), inviteUrl(g)))
     setCopiedId(g.id)
     setTimeout(() => setCopiedId(null), 1500)
     markSent(g)
@@ -95,14 +96,6 @@ export function GuestsTab({ presetStage = 'all' }: { presetStage?: 'all' | 'noan
     }
   }
   const markSent = (g: Guest) => markSentToken(g.rsvp_token)
-
-  // напоминание: готовый текст + персональная ссылка — в буфер для WhatsApp/Telegram
-  const remindFamily = (members: Guest[]) => {
-    const head = members[0]
-    void navigator.clipboard.writeText(reminderText(members.map((m) => m.name), inviteUrl(head)))
-    setRemindedId(head.id)
-    setTimeout(() => setRemindedId(null), 1500)
-  }
 
   // сброс «отправлено»: бейдж «отправлено» кликабелен, у семьи — всем членам сразу
   const unmarkSentToken = (token: string) => {
@@ -302,7 +295,7 @@ export function GuestsTab({ presetStage = 'all' }: { presetStage?: 'all' | 'noan
                   placeholder="ФИО гостя"
                   onChange={(e) => patch(head, { name: e.target.value })}
                 />
-                <button className="icon-btn" title="Скопировать ссылку-приглашение" onClick={() => copyInvite(head)}>
+                <button className="icon-btn" title="Скопировать приглашение текстом со ссылкой" onClick={() => copyInvite(head)}>
                   {copiedId === head.id ? '✓' : '🔗'}
                 </button>
                 <button
@@ -352,15 +345,6 @@ export function GuestsTab({ presetStage = 'all' }: { presetStage?: 'all' | 'noan
                   <span className="hint">
                     ответ {new Date(head.rsvp_answered_at).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}
                   </span>
-                )}
-                {!head.rsvp_answered_at && (
-                  <button
-                    className="linklike"
-                    title="Скопировать готовое напоминание с персональной ссылкой (для WhatsApp/Telegram)"
-                    onClick={() => remindFamily(members)}
-                  >
-                    {remindedId === head.id ? '✓ скопировано' : '✉ напомнить'}
-                  </button>
                 )}
                 {!head.rsvp_answered_at && daysLeft !== null && daysLeft <= 30 && (
                   <span

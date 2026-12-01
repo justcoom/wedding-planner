@@ -148,7 +148,7 @@ describe('GuestsTab: семьи', () => {
     seedGuest({ name: 'Петров Пётр' }) // не семья
 
     render(<TestHost />)
-    fireEvent.click(screen.getAllByTitle('Скопировать ссылку-приглашение')[0])
+    fireEvent.click(screen.getAllByTitle('Скопировать приглашение текстом со ссылкой')[0])
 
     const sent = (store.guests as Guest[]).filter((g) => g.invite_sent_at).map((g) => g.name)
     expect(sent).toEqual(['Иванов Иван', 'Иванова Мария'])
@@ -158,7 +158,7 @@ describe('GuestsTab: семьи', () => {
   it('повторное копирование не меняет отметку повторно', () => {
     seedGuest({ name: 'Иванов Иван' })
     render(<TestHost />)
-    const btn = screen.getAllByTitle('Скопировать ссылку-приглашение')[0]
+    const btn = screen.getAllByTitle('Скопировать приглашение текстом со ссылкой')[0]
 
     fireEvent.click(btn)
     const afterFirst = (store.guests as Guest[]).filter((g) => g.invite_sent_at).length

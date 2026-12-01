@@ -24,13 +24,12 @@ export const STAGE_LABELS: Record<InviteStage, string> = {
   declined: 'отказ',
 }
 
-/** Готовый текст напоминания для копирования в WhatsApp/Telegram */
-export function reminderText(names: string[], url: string, deadline?: string): string {
+/** Универсальный текст к персональной ссылке: и для отправки, и для напоминания */
+export function reminderText(names: string[], url: string): string {
   const who = names.filter(Boolean).join(' и ') || 'друзья'
-  const when = deadline ? ` до ${deadline}` : ' как можно скорее'
   return (
-    `${who}, привет! 💐 Мы готовимся к свадьбе и очень ждём вас.\n` +
-    `Пожалуйста, ответьте на приглашение${when} — вот ваша персональная ссылка:\n${url}\n` +
-    `Загляните и отметьтесь 🙏`
+    `${who}, привет! 💐 Делимся с вами приглашением на нашу свадьбу.\n` +
+    `Оно персональное — открывается только по вашей ссылке:\n${url}\n` +
+    `Пожалуйста, откройте с телефона и ответьте нам 🙏`
   )
 }
