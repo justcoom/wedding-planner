@@ -319,26 +319,37 @@ export default function InviteApp() {
                       <span className="cal-num">
                         {d.num}
                         {d.main && (
-                          <svg className="cal-ring" viewBox="0 0 120 160" aria-hidden>
-                            {/* мазок кисти: основной проход + сухая кисть + брызги */}
+                          <svg className="cal-ring" viewBox="0 0 120 170" aria-hidden>
+                            {/* мазок кисти: основной проход + сухая кисть + разрывы и брызги */}
                             <g fill="none" stroke="#fff" strokeLinecap="round">
+                              {/* основной жирный проход, конец заходит поверх начала */}
                               <path
-                                d="M62 9 C 30 10, 12 42, 11 82 C 10 122, 36 151, 70 150 C 100 149, 113 116, 110 78 C 107 44, 92 14, 66 10 C 56 9, 48 10, 44 13"
-                                strokeWidth="8" opacity="0.98"
+                                d="M63 10 C 32 9, 14 40, 12 80 C 10 122, 36 154, 70 153 C 101 152, 114 118, 111 80 C 108 46, 94 16, 68 11 C 58 9, 49 11, 45 14"
+                                strokeWidth="8.5" opacity="0.97"
+                              />
+                              {/* разрыв в жирном проходе — сухая кисть у нижнего левого поворота */}
+                              <path d="M30 138 C 36 145, 44 150, 52 153" strokeWidth="8.5" opacity="0.9" />
+                              {/* второй проход, тоньше и со смещением */}
+                              <path
+                                d="M76 17 C 46 19, 21 50, 18 88 C 16 120, 33 146, 62 150"
+                                strokeWidth="3" opacity="0.7"
                               />
                               <path
-                                d="M74 16 C 44 18, 20 48, 17 86 C 15 118, 34 144, 64 147"
-                                strokeWidth="3" opacity="0.75"
+                                d="M26 44 C 16 60, 12 76, 13 94"
+                                strokeWidth="2.4" opacity="0.5"
                               />
-                              <path
-                                d="M104 62 C 108 92, 102 126, 78 145"
-                                strokeWidth="2.2" opacity="0.55"
-                              />
-                              <path d="M96 22 C 102 28, 107 36, 110 45" strokeWidth="3" opacity="0.7" />
-                              <path d="M18 118 C 22 128, 28 136, 35 142" strokeWidth="2" opacity="0.5" />
-                              <path d="M50 6 l 10 -3" strokeWidth="2" opacity="0.6" />
-                              <path d="M8 70 l -4 6" strokeWidth="1.6" opacity="0.45" />
-                              <path d="M113 96 l 5 4" strokeWidth="1.6" opacity="0.4" />
+                              {/* нижний и верхний хвосты */}
+                              <path d="M103 60 C 109 94, 104 132, 80 151" strokeWidth="2.2" opacity="0.55" />
+                              <path d="M94 20 C 101 26, 107 35, 111 46" strokeWidth="3" opacity="0.7" />
+                              <path d="M20 122 C 24 132, 30 141, 38 148" strokeWidth="2" opacity="0.5" />
+                              {/* брызги и следы кисти по краям */}
+                              <path d="M52 4 l 12 -3" strokeWidth="2.2" opacity="0.6" />
+                              <path d="M6 68 l -5 7" strokeWidth="1.8" opacity="0.45" />
+                              <path d="M114 94 l 6 5" strokeWidth="1.8" opacity="0.4" />
+                              <path d="M40 158 l 8 3" strokeWidth="1.6" opacity="0.45" />
+                              <path d="M100 148 l 6 6" strokeWidth="1.6" opacity="0.4" />
+                              <path d="M116 58 l 4 -4" strokeWidth="1.4" opacity="0.35" />
+                              <path d="M10 44 l -4 -5" strokeWidth="1.4" opacity="0.35" />
                             </g>
                           </svg>
                         )}
