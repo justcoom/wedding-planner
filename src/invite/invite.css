@@ -398,13 +398,14 @@ body {
 }
 .tm-flower {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 52px;
-  transform: translate(-50%, -50%);
+  /* позиция задаётся JS через translate3d (центровка внутри) — композитный слой */
+  will-change: transform;
   filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
   z-index: 2;
   opacity: 0;
-  /* позиция обновляется каждый кадр по скроллу — без transition,
-     иначе на быстром скролле цветок срезает хорду поперёк кривой */
   transition: opacity 0.5s ease;
   pointer-events: none;
 }

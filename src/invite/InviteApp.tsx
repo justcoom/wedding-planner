@@ -91,38 +91,61 @@ function useTimingFlower(
     const flower = flowerRef.current
     if (!section || !path || !flower) return
     let raf = 0
-    const update = () => {
-      raf = 0
-      const svg = path.ownerSVGElement
-      if (!svg) return
-      // цветок спозиционирован относительно своего offsetParent (сцены),
-      // поэтому и координаты нити считаем в системе сцены, а не секции
+    // геометрия замеряется один раз (и на resize), в кадре — только чтение scrollY:
+    // никаких getBoundingClientRect/left/top на каждый кадр = 60fps на телефоне
+    let geo: {
+      docTop: number
+      height: number
+      svgTop: number
+      len: number
+      sx: number
+      sy: number
+    } | null = null
+    const svg = path.ownerSVGElement
+    const measure = () => {
+      if (!svg || !flower) return
       const host = flower.offsetParent as HTMLElement | null
       if (!host) return
-      const rect = host.getBoundingClientRect()
-      const svgTop = svg.getBoundingClientRect().top - rect.top
-      const vh = window.innerHeight
-      // 0 — когда секция вошла снизу; множитель 1.15 + easing = цветок не «бежит» вперёд
-      const raw = Math.min(1, Math.max(0, (vh * 0.85 - rect.top) / (rect.height * 1.15)))
-      const progress = raw * raw * (3 - 2 * raw) // smoothstep
-      const pt = path.getPointAtLength(progress * path.getTotalLength())
-      // viewBox растянут непропорционально — переводим координаты пути в пиксели
+      const hostRect = host.getBoundingClientRect()
+      const svgRect = svg.getBoundingClientRect()
       const vb = svg.viewBox.baseVal
-      const sx = svg.clientWidth / vb.width
-      const sy = svg.clientHeight / vb.height
-      flower.style.left = `${pt.x * sx}px`
-      flower.style.top = `${svgTop + pt.y * sy}px`
+      geo = {
+        docTop: hostRect.top + window.scrollY,
+        height: hostRect.height,
+        svgTop: svgRect.top - hostRect.top,
+        len: path.getTotalLength(),
+        sx: svg.clientWidth / vb.width,
+        sy: svg.clientHeight / vb.height,
+      }
+    }
+    const update = () => {
+      raf = 0
+      if (!geo) measure()
+      if (!geo || !svg || !flower) return
+      const vh = window.innerHeight
+      const rectTop = geo.docTop - window.scrollY
+      // 0 — когда секция вошла снизу; множитель 1.15 + easing = цветок не «бежит» вперёд
+      const raw = Math.min(1, Math.max(0, (vh * 0.85 - rectTop) / (geo.height * 1.15)))
+      const progress = raw * raw * (3 - 2 * raw) // smoothstep
+      const pt = path.getPointAtLength(progress * geo.len)
+      // композитный transform вместо left/top: без пересборки layout
+      flower.style.transform = `translate3d(${pt.x * geo.sx}px, ${geo.svgTop + pt.y * geo.sy}px, 0) translate(-50%, -50%)`
       flower.style.opacity = '1'
     }
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(update)
     }
+    const onResize = () => {
+      geo = null
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    measure()
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
+    window.addEventListener('resize', onResize)
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
       if (raf) cancelAnimationFrame(raf)
     }
   }, [active, dep])
