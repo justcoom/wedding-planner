@@ -182,6 +182,18 @@ body {
   transition: transform 0.4s ease, opacity 0.4s ease;
 }
 .env-seal:active img { transform: scale(0.94); }
+.seal-hint {
+  font-family: 'Marianna', 'Script Pen', cursive;
+  font-weight: 300;
+  font-size: 24px;
+  color: var(--cream);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+  animation: hintBreath 2.4s ease-in-out infinite; /* дышит в такт пульсу печати */
+}
+@keyframes hintBreath {
+  0%, 100% { opacity: 0.75; }
+  50% { opacity: 1; }
+}
 .env-tap {
   font-size: 12px;
   font-weight: 300;

@@ -271,6 +271,7 @@ export default function InviteApp() {
             <span className="seal-wrap">
               <img src={`${BASE}invite/cats-seal.jpg`} alt="" />
             </span>
+            <span className="seal-hint">Нажмите</span>
           </button>
         </div>
       )}
