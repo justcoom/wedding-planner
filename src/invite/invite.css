@@ -335,8 +335,8 @@ body {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 118px;
-  height: 172px; /* нижний проход мазка идёт под словом месяца */
+  width: 128px;
+  height: 200px; /* крупный радиус: нижний мазок заведомо ниже слова месяца */
   transform: translate(-50%, -50%);
   overflow: visible;
 }
