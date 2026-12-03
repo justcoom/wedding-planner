@@ -11,6 +11,9 @@
     <link rel="preload" href="/wedding-planner/fonts/OldStandardTT-Italic.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/wedding-planner/fonts/OldStandardTT-Italic-Latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/wedding-planner/invite/photo-hero.jpg" as="image" />
+    <!-- шёлковая лента грузится заранее: она из CSS-фона и без preload появлялась позже руки,
+         из-за чего на миг было видно запястье, которое она должна прикрывать -->
+    <link rel="preload" href="/wedding-planner/invite/silk.png" as="image" fetchpriority="high" />
   </head>
   <body>
     <div id="root"></div>
