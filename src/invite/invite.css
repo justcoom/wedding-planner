@@ -783,7 +783,7 @@ input[type='checkbox']:checked + .opt-mark::after { border-radius: 1px; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 42%; /* полотно расширено зеркальными краями — руки входят в кадр целиком */
+  object-position: 55% 45%; /* полотно дополнено по вертикали — в кадр входит вся композиция рук */
   filter: brightness(0.8) contrast(1.03); /* затемнение как у предыдущей версии */
 }
 .finale-shade {
