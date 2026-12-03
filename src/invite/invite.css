@@ -754,7 +754,7 @@ input[type='checkbox']:checked + .opt-mark::after { border-radius: 1px; }
 .finale::before {
   content: '';
   position: absolute;
-  top: 0;
+  top: -76px; /* лента НА границе секций: половина над ней, половина на картине */
   left: 0;
   right: 0;
   aspect-ratio: 1536 / 600; /* родная пропорция — низ волн не срезается */
