@@ -153,7 +153,14 @@ export default function InviteApp() {
 
   useEffect(() => {
     if (!token) {
-      setNotFound(true)
+      // в dev-сборке без токена показываем заглушку — удобно смотреть вёрстку;
+      // в проде без токена по-прежнему «не найдено»
+      if (import.meta.env.DEV) {
+        setInvitation({ will_come: null, note: '', answered_at: null, members: [{ name: 'Иван Иванов', salad: '', main: '', drinks: [] }, { name: 'Мария Петрова', salad: '', main: '', drinks: [] }] })
+        setEvent({ event_name: 'Свадьба Валерия и Анастасии', event_date: '2026-08-15', timing: [] })
+      } else {
+        setNotFound(true)
+      }
       return
     }
     supabase.rpc('get_invitation', { p_token: token }).then(({ data }) => {
