@@ -384,7 +384,7 @@ export default function InviteApp() {
               <div className="loc-card">
                 <img className="loc-hand" loading="lazy" src={`${BASE}invite/hand.png`} alt="" />
                 <div className="paper">
-                  <img className="paper-seal" loading="lazy" src={`${BASE}invite/seal-gold.png`} alt="" />
+                  <img className="paper-seal" loading="lazy" src={`${BASE}invite/cats-seal.jpg`} alt="" />
                   <h2 className="scr wine-text">Место встречи</h2>
                   <img className="paper-tent" loading="lazy" src={`${BASE}invite/tent.jpg`} alt="Шатёр «Прованс»" />
                   <p className="loc-line">Шатёр «Прованс»</p>
@@ -418,6 +418,17 @@ export default function InviteApp() {
                   подарок чем-то, что принесёт радость не на один вечер, мы будем рады бутылочке
                   хорошего алкоголя или настольной игре для большой компании, чтобы мы могли
                   собраться вместе и отлично провести время.
+                </p>
+              </div>
+              <div className="det-item">
+                <span className="det-num">03</span>
+                <h3 className="det-title">О детях</h3>
+                <p>
+                  Мы очень любим ваших детей, но решили сделать нашу свадьбу праздником только
+                  для взрослых — так мы сможем провести этот вечер с вами без суеты и забот.
+                  Будем благодарны, если вы сможете оставить малышей дома и разделить этот
+                  праздник с нами наедине. Надеемся на ваше понимание и будем очень рады
+                  видеть вас!
                 </p>
               </div>
             </section>
