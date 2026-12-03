@@ -117,18 +117,19 @@ body {
 @keyframes sealOut { to { opacity: 0; transform: translate(-50%, -50%) scale(0.82); } }
 
 .env-titles { text-align: center; z-index: 1; }
+/* обе строки — рукописной Marianna, как на референсе конверта */
 .env-serif {
-  font-family: 'Cormorant SC', serif;
-  font-size: 58px;
-  font-weight: 400;
-  letter-spacing: 0.02em;
+  font-family: 'Marianna', 'Script Pen', cursive;
+  font-size: 64px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
   color: var(--cream);
 }
 .env-script {
   font-family: 'Marianna', 'Script Pen', cursive;
   font-weight: 300;
-  font-size: 54px;
-  margin-top: -14px;
+  font-size: 40px;
+  margin-top: -10px;
   color: var(--cream);
 }
 .env-hint { color: rgba(255, 252, 243, 0.75); text-align: center; }
@@ -144,7 +145,8 @@ body {
   background: none;
   padding: 0;
   cursor: pointer;
-  width: 118px;
+  /* крупная печать-медальон, как на референсе: чуть больше половины ширины экрана */
+  width: min(56vw, 230px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -791,7 +793,8 @@ input[type='checkbox']:checked + .opt-mark::after { border-radius: 1px; }
 
 @media (max-width: 359px) {
   .scr { font-size: 48px; }
-  .env-serif { font-size: 48px; }
+  .env-serif { font-size: 52px; }
+  .env-script { font-size: 34px; }
   .cd-row { gap: 10px; }
   .cd-cell { width: 78px; height: 78px; }
   .cd-cell b { font-size: 20px; }
