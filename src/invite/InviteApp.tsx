@@ -303,7 +303,6 @@ export default function InviteApp() {
       <div className="wine-body">
             {/* ДОРОГИЕ ГОСТИ */}
             <section className="sec reveal guests">
-              <div className="eyebrow">ВЫ — ЧАСТЬ НАШЕЙ ИСТОРИИ</div>
               <h2 className="scr">Дорогие гости!</h2>
               <p className="lead">
                 Любовь приходит тихо и дарит нам путь, по которому мы идём вместе.
@@ -382,7 +381,6 @@ export default function InviteApp() {
 
             {/* ТАЙМИНГ */}
             <section className="sec reveal timing" ref={timingRef}>
-              <div className="eyebrow">ЭТОТ ДЕНЬ МЫ ЗАПОМНИМ</div>
               <h2 className="scr">Программа дня</h2>
               {/* сцена фиксированной пропорции, как в макете: нить и пункты
                   масштабируются вместе, пункты стоят в карманах нити */}
@@ -430,7 +428,6 @@ export default function InviteApp() {
 
             {/* ПОЖЕЛАНИЯ */}
             <section className="sec reveal details">
-              <div className="eyebrow">МАЛЕНЬКИЕ ПОЖЕЛАНИЯ</div>
               <h2 className="scr">Важные детали</h2>
               <div className="det-item">
                 <span className="det-num">01</span>

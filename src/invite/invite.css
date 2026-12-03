@@ -62,8 +62,9 @@ body {
   text-align: center;
   color: var(--cream);
 }
-.scr.sub { font-size: 30px; font-weight: 600; letter-spacing: 1px; line-height: 1.5; }
+.scr.sub { font-size: 30px; font-weight: 600; letter-spacing: 1px; line-height: 1.5; margin: 40px 0 6px; }
 .guests .scr { font-weight: 500; }
+.dress .lead { margin: 0 8px; } /* чуть воздуха от краёв у длинных строк */
 .wine-text { color: var(--wine); }
 
 /* надзаголовок капителью, как в макете */
@@ -498,7 +499,7 @@ body {
     linear-gradient(180deg, rgba(26, 5, 11, 0.74), rgba(26, 5, 11, 0.66) 40%, rgba(26, 5, 11, 0.8)),
     url('/wedding-planner/invite/candles.jpg') center / cover no-repeat;
   margin: 0 -22px;
-  padding: 86px 22px 124px;
+  padding: 120px 22px 124px; /* сверху воздух под свисающей лентой */
 }
 /* ленты лежат НА границах блока и сглаживают переходы:
    половина высоты уходит в соседние секции; пропорция = родной ленте */
@@ -548,7 +549,7 @@ body {
 }
 
 /* ---------- дресс-код: 5 оттенков + слайдер образов ---------- */
-.swatches { display: flex; justify-content: center; gap: 14px; margin-top: 26px; }
+.swatches { display: flex; justify-content: center; gap: 14px; margin-top: 30px; }
 .swatches span {
   width: 46px;
   height: 46px;
@@ -612,7 +613,7 @@ body {
 /* лента-драпировка НА границе с дресс-кодом, заголовок под ней */
 .form-sec {
   position: relative;
-  padding-top: 110px;
+  padding-top: 150px; /* воздух под свисающей лентой */
 }
 .form-sec::before {
   content: '';
