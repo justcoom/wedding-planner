@@ -87,8 +87,8 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  /* титулы у верхнего края, чтобы печать (по центру) их не задевала */
-  padding: 5vh 20px 40px;
+  /* золотая середина: не прижато к верху и вне досягаемости печати */
+  padding: 9vh 20px 40px;
   overflow: hidden;
   animation: envIn 0.8s ease both;
 }
