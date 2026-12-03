@@ -15,20 +15,36 @@
   src: url('/wedding-planner/fonts/CormorantSC-Regular.woff') format('woff');
   font-display: swap;
 }
+@font-face {
+  font-family: 'Old Standard TT';
+  src: url('/wedding-planner/fonts/OldStandardTT-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal; /* сам файл курсивный — чтобы не было синтетического наклона */
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; /* кириллица */
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Old Standard TT';
+  src: url('/wedding-planner/fonts/OldStandardTT-Italic-Latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal; /* латиница и цифры */
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+  font-display: swap;
+}
 
 :root {
   --wine: #3f0b16;
   --wine-deep: #2b0910;
   --cream: #fffcf3;
   --paper: #f4eedd;
-  --sans: 'TildaSans', -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --serif-it: 'Old Standard TT', Georgia, serif;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: var(--sans);
+  font-family: var(--serif-it);
   background: var(--wine);
   color: var(--cream);
   -webkit-font-smoothing: antialiased;
@@ -627,7 +643,7 @@ body {
   border: 1px solid rgba(255, 252, 243, 0.5);
   background: transparent;
   color: var(--cream);
-  font-family: var(--sans);
+  font-family: var(--serif-it);
   font-size: 12.5px;
   font-weight: 300;
   cursor: pointer;
@@ -678,7 +694,7 @@ input[type='checkbox']:checked + .opt-mark::after { border-radius: 1px; }
   border: 1px solid rgba(255, 252, 243, 0.5);
   border-radius: 6px;
   color: var(--cream);
-  font-family: var(--sans);
+  font-family: var(--serif-it);
   font-size: 15px;
   font-weight: 300;
   padding: 12px 14px;
@@ -699,7 +715,7 @@ input[type='checkbox']:checked + .opt-mark::after { border-radius: 1px; }
   border: none;
   background: var(--paper);
   color: var(--wine);
-  font-family: var(--sans);
+  font-family: var(--serif-it);
   font-size: 13px;
   font-weight: 600;
   letter-spacing: 0.22em;
@@ -755,7 +771,8 @@ input[type='checkbox']:checked + .opt-mark::after { border-radius: 1px; }
 .finale-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--wine) 0%, rgba(74, 2, 24, 0.25) 34%, transparent 60%, rgba(74, 2, 24, 0.55) 100%);
+  /* мягкая дымка только снизу для текста; сверху фото идёт почти сразу под лентой */
+  background: linear-gradient(180deg, rgba(74, 2, 24, 0.45) 0%, transparent 18%, transparent 55%, rgba(74, 2, 24, 0.55) 100%);
 }
 .finale-caption {
   position: absolute;
