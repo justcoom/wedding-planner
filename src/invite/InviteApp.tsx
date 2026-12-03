@@ -27,6 +27,20 @@ const INVITE_TIMING: { time: string; action: string; icon?: string }[] = [
   { time: '23:00', action: 'Финал', icon: 'sketch-heart.png' },
 ]
 
+// натуральные размеры иконок — резервируем место под ними, чтобы текст
+// пунктов не подпрыгивал при ленивой догрузке
+const ICON_DIMS: Record<string, [number, number]> = {
+  'sketch-heart.png': [620, 898],
+  'sketch-rings.png': [300, 207],
+  'sketch-plate.png': [300, 233],
+  'sketch-cake.png': [300, 422],
+}
+
+// плавное появление ленивых картинок: без этого они «выстреливают» в вёрстку резко
+function markLoaded(e: React.SyntheticEvent<HTMLImageElement>) {
+  e.currentTarget.classList.add('ld')
+}
+
 // фото-заглушки с макета — замените на свои в public/invite/
 const BASE = import.meta.env.BASE_URL
 
@@ -431,7 +445,16 @@ export default function InviteApp() {
                 <img ref={flowerRef} className="tm-flower" src={`${BASE}invite/flower.png`} alt="" />
                 {INVITE_TIMING.map((t, i) => (
                   <div className={`tm-item tm-anim ${i % 2 ? 'right' : 'left'}`} key={i}>
-                    {t.icon && <img className="tm-icon" src={`${BASE}invite/${t.icon}`} alt="" />}
+                    {t.icon && (
+                      <img
+                        className="tm-icon"
+                        loading="lazy"
+                        width={ICON_DIMS[t.icon][0]}
+                        height={ICON_DIMS[t.icon][1]}
+                        src={`${BASE}invite/${t.icon}`}
+                        alt=""
+                      />
+                    )}
                     <div className="tm-name">{t.action}</div>
                     <div className="tm-time">{t.time}</div>
                   </div>
@@ -442,11 +465,36 @@ export default function InviteApp() {
             {/* МЕСТО ВСТРЕЧИ */}
             <section className="sec reveal loc">
               <div className="loc-card">
-                <img className="loc-hand" loading="lazy" src={`${BASE}invite/hand.png`} alt="" />
+                <img
+                  className="loc-hand appear"
+                  loading="lazy"
+                  width={360}
+                  height={456}
+                  src={`${BASE}invite/hand.png`}
+                  alt=""
+                  onLoad={markLoaded}
+                  onError={markLoaded}
+                />
                 <div className="paper">
-                  <img className="paper-seal" loading="lazy" src={`${BASE}invite/cats-seal.jpg`} alt="" />
+                  <img
+                    className="paper-seal appear"
+                    loading="lazy"
+                    src={`${BASE}invite/cats-seal.jpg`}
+                    alt=""
+                    onLoad={markLoaded}
+                    onError={markLoaded}
+                  />
                   <h2 className="scr wine-text">Место встречи</h2>
-                  <img className="paper-tent" loading="lazy" src={`${BASE}invite/tent.jpg`} alt="Шатёр «Прованс»" />
+                  <img
+                    className="paper-tent appear"
+                    loading="lazy"
+                    width={720}
+                    height={576}
+                    src={`${BASE}invite/tent.jpg`}
+                    alt="Шатёр «Прованс»"
+                    onLoad={markLoaded}
+                    onError={markLoaded}
+                  />
                   <p className="loc-line">Шатёр «Прованс»</p>
                   <p className="loc-line">Новосибирск, Дом отдыха Мочище, 4</p>
                   <a
@@ -508,8 +556,22 @@ export default function InviteApp() {
               <div className="looks-viewport">
                 <div className="looks-track" style={{ transform: `translateX(-${look * 100}%)` }}>
                   <img src={`${BASE}invite/look-1.webp`} alt="Образ в бордовом" />
-                  <img src={`${BASE}invite/look-2.webp`} alt="Образ в бежевом" loading="lazy" />
-                  <img src={`${BASE}invite/look-3.webp`} alt="Образ в шоколадном" loading="lazy" />
+                  <img
+                    src={`${BASE}invite/look-2.webp`}
+                    alt="Образ в бежевом"
+                    loading="lazy"
+                    className="appear"
+                    onLoad={markLoaded}
+                    onError={markLoaded}
+                  />
+                  <img
+                    src={`${BASE}invite/look-3.webp`}
+                    alt="Образ в шоколадном"
+                    loading="lazy"
+                    className="appear"
+                    onLoad={markLoaded}
+                    onError={markLoaded}
+                  />
                 </div>
               </div>
               <div className="looks-nav">
@@ -659,7 +721,16 @@ export default function InviteApp() {
 
             {/* ФИНАЛ */}
             <section className="finale">
-              <img className="finale-photo" loading="lazy" src={`${BASE}invite/photo-finale.jpg`} alt="" />
+              <img
+                className="finale-photo appear"
+                loading="lazy"
+                width={1264}
+                height={783}
+                src={`${BASE}invite/photo-finale.jpg`}
+                alt=""
+                onLoad={markLoaded}
+                onError={markLoaded}
+              />
               <div className="finale-shade" />
               <div className="finale-caption">
                 <div className="finale-text scr">До скорой встречи!</div>
