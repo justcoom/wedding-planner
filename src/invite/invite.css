@@ -750,7 +750,7 @@ input[type='checkbox']:checked + .opt-mark::after { border-radius: 1px; }
 }
 
 /* ---------- финал: шёлковая полоса над фотографией ---------- */
-.finale { position: relative; height: 92dvh; overflow: hidden; }
+.finale { position: relative; height: 92dvh; } /* без overflow:hidden — лента свисает выше границы секции */
 .finale::before {
   content: '';
   position: absolute;
