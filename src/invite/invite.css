@@ -527,7 +527,7 @@ body {
   pointer-events: none;
   background: url('/wedding-planner/invite/silk.png') center / 100% 100% no-repeat;
 }
-.details::before { top: -85px; }
+.details::before { top: -85px; z-index: 3; /* лента ПОВЕРХ руки: запястье уходит в шёлк */ }
 .details::after {
   bottom: -85px;
   transform: scaleY(-1);
