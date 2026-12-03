@@ -91,14 +91,15 @@ function useTimingFlower(
     const flower = flowerRef.current
     if (!section || !path || !flower) return
     let raf = 0
-    // геометрия и таблица точек пути замеряются один раз (и на resize);
-    // в кадре — только арифметика и запись transform, никаких обращений к SVG/DOM
-    const SAMPLES = 240
+    // геометрия замеряется один раз (и на resize), в кадре — только чтение scrollY:
+    // никаких getBoundingClientRect/left/top на каждый кадр = 60fps на телефоне
     let geo: {
       docTop: number
       height: number
       svgTop: number
-      pts: Array<{ x: number; y: number }>
+      len: number
+      sx: number
+      sy: number
     } | null = null
     const svg = path.ownerSVGElement
     const measure = () => {
@@ -108,38 +109,27 @@ function useTimingFlower(
       const hostRect = host.getBoundingClientRect()
       const svgRect = svg.getBoundingClientRect()
       const vb = svg.viewBox.baseVal
-      const sx = svg.clientWidth / vb.width
-      const sy = svg.clientHeight / vb.height
-      const len = path.getTotalLength()
-      const pts: Array<{ x: number; y: number }> = []
-      for (let i = 0; i <= SAMPLES; i++) {
-        const p = path.getPointAtLength((len * i) / SAMPLES)
-        pts.push({ x: p.x * sx, y: p.y * sy })
-      }
       geo = {
         docTop: hostRect.top + window.scrollY,
         height: hostRect.height,
         svgTop: svgRect.top - hostRect.top,
-        pts,
+        len: path.getTotalLength(),
+        sx: svg.clientWidth / vb.width,
+        sy: svg.clientHeight / vb.height,
       }
     }
     const update = () => {
       raf = 0
-      if (!geo || !svg || !flower || !geo.pts.length) return
+      if (!geo) measure()
+      if (!geo || !svg || !flower) return
       const vh = window.innerHeight
       const rectTop = geo.docTop - window.scrollY
       // 0 — когда секция вошла снизу; множитель 1.15 + easing = цветок не «бежит» вперёд
       const raw = Math.min(1, Math.max(0, (vh * 0.85 - rectTop) / (geo.height * 1.15)))
       const progress = raw * raw * (3 - 2 * raw) // smoothstep
-      // интерполяция по таблице вместо getPointAtLength в кадре
-      const idx = progress * (geo.pts.length - 1)
-      const i0 = Math.floor(idx)
-      const i1 = Math.min(geo.pts.length - 1, i0 + 1)
-      const t = idx - i0
-      const x = geo.pts[i0].x + (geo.pts[i1].x - geo.pts[i0].x) * t
-      const y = geo.svgTop + geo.pts[i0].y + (geo.pts[i1].y - geo.pts[i0].y) * t
+      const pt = path.getPointAtLength(progress * geo.len)
       // композитный transform вместо left/top: без пересборки layout
-      flower.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`
+      flower.style.transform = `translate3d(${pt.x * geo.sx}px, ${geo.svgTop + pt.y * geo.sy}px, 0) translate(-50%, -50%)`
       flower.style.opacity = '1'
     }
     const onScroll = () => {
