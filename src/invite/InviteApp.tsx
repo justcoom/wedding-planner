@@ -517,7 +517,7 @@ export default function InviteApp() {
               ) : (
                 <form onSubmit={submit}>
                   <div className="q-block">
-                    <div className="q-title">{names.length ? `${names.join(', ')}, получите ли вы возможность присутствовать?` : 'Получится ли у вас присутствовать?'}</div>
+                    <div className="q-title">{names.length ? `${names.join(', ')}, получится ли у вас присутствовать?` : 'Получится ли у вас присутствовать?'}</div>
                     <label className="opt">
                       <input type="radio" name="come" checked={willCome === true} onChange={() => setWillCome(true)} />
                       <span className="opt-mark" />
@@ -592,16 +592,18 @@ export default function InviteApp() {
                     </>
                   )}
 
-                  <div className="q-block">
-                    <div className="q-title">Аллергии или пожелания по меню</div>
-                    <textarea
-                      className="area-input"
-                      rows={2}
-                      value={note}
-                      placeholder="Расскажите, что нам стоит учесть"
-                      onChange={(e) => setNote(e.target.value)}
-                    />
-                  </div>
+                  {willCome === true && (
+                    <div className="q-block">
+                      <div className="q-title">Аллергии</div>
+                      <textarea
+                        className="area-input"
+                        rows={2}
+                        value={note}
+                        placeholder="Расскажите, что нам стоит учесть"
+                        onChange={(e) => setNote(e.target.value)}
+                      />
+                    </div>
+                  )}
 
                   {error && <p className="form-error">{error}</p>}
                   <button className="btn-submit" type="submit" disabled={sending}>
