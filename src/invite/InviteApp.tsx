@@ -320,10 +320,26 @@ export default function InviteApp() {
                         {d.num}
                         {d.main && (
                           <svg className="cal-ring" viewBox="0 0 120 160" aria-hidden>
-                            <path
-                              d="M62 8 C 22 14, 8 52, 12 88 C 16 128, 52 152, 78 148 C 106 144, 114 108, 108 72 C 102 38, 84 12, 58 10"
-                              fill="none" stroke="#fff" strokeWidth="9" strokeLinecap="round"
-                            />
+                            {/* мазок кисти: основной проход + сухая кисть + брызги */}
+                            <g fill="none" stroke="#fff" strokeLinecap="round">
+                              <path
+                                d="M62 9 C 30 10, 12 42, 11 82 C 10 122, 36 151, 70 150 C 100 149, 113 116, 110 78 C 107 44, 92 14, 66 10 C 56 9, 48 10, 44 13"
+                                strokeWidth="8" opacity="0.98"
+                              />
+                              <path
+                                d="M74 16 C 44 18, 20 48, 17 86 C 15 118, 34 144, 64 147"
+                                strokeWidth="3" opacity="0.75"
+                              />
+                              <path
+                                d="M104 62 C 108 92, 102 126, 78 145"
+                                strokeWidth="2.2" opacity="0.55"
+                              />
+                              <path d="M96 22 C 102 28, 107 36, 110 45" strokeWidth="3" opacity="0.7" />
+                              <path d="M18 118 C 22 128, 28 136, 35 142" strokeWidth="2" opacity="0.5" />
+                              <path d="M50 6 l 10 -3" strokeWidth="2" opacity="0.6" />
+                              <path d="M8 70 l -4 6" strokeWidth="1.6" opacity="0.45" />
+                              <path d="M113 96 l 5 4" strokeWidth="1.6" opacity="0.4" />
+                            </g>
                           </svg>
                         )}
                       </span>
