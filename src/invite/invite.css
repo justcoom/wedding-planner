@@ -432,7 +432,7 @@ body {
 .tm-item:nth-of-type(5) .tm-icon { width: 18.5%; }
 
 /* иконки — маленькие скетчи прямо на нити, размеры из макета */
-.tm-icon { display: block; margin: 0 auto 6px; opacity: 0.95; }
+.tm-icon { display: block; margin: 0 auto 6px; opacity: 0.95; height: auto; /* атрибут height — только резерв пропорции, не фикс-высота */ }
 .tm-item:nth-of-type(1) .tm-icon { width: 18.5%; }
 .tm-item:nth-of-type(2) .tm-icon { width: 32%; }
 .tm-item:nth-of-type(3) .tm-icon { width: 28%; }
@@ -461,6 +461,7 @@ body {
   left: 55%;
   transform: translateX(-50%);
   width: 150px;
+  height: auto; /* атрибут height — только резерв пропорции */
   z-index: 2; /* пальцы и большой палец — ПЕРЕД бумагой */
   pointer-events: none;
 }
@@ -486,6 +487,7 @@ body {
 }
 .paper-tent {
   width: 100%;
+  height: auto; /* атрибут height — только резерв пропорции */
   margin: 6px 0 22px;
   border-radius: 2px;
   mix-blend-mode: multiply;
