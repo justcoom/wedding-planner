@@ -628,13 +628,17 @@ export default function InviteApp() {
               <div className="finale-shade" />
               <div className="finale-caption">
                 <div className="finale-text scr">До скорой встречи!</div>
-                <div className="finale-names">{COUPLE_NAMES.join(' и ').toUpperCase()}</div>
+                <div className="finale-names">
+                  {COUPLE_NAMES[0]}
+                  <br />и {COUPLE_NAMES[1]}
+                </div>
                 <div className="finale-date">
-                  {event?.event_date
+                  {(event?.event_date
                     ? new Date(event.event_date + 'T12:00:00').toLocaleDateString('ru-RU', {
                         day: '2-digit', month: '2-digit', year: 'numeric',
                       })
-                    : '15.08.2026'}
+                    : '15.08.2026'
+                  ).replace(/\./g, ' / ')}
                 </div>
               </div>
             </section>

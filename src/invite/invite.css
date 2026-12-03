@@ -792,19 +792,20 @@ input[type='checkbox']:checked + .opt-mark::after { border-radius: 1px; }
   animation: fadeUp 1.2s ease both;
 }
 .finale-names {
-  font-size: 13px;
-  font-weight: 300;
-  letter-spacing: 0.3em;
-  opacity: 0.9;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+  font-family: 'Marianna', 'Script Pen', cursive;
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 1.15;
+  opacity: 0.95;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
   animation: fadeUp 1.2s 0.15s ease both;
 }
 .finale-date {
   margin-top: 12px;
   font-family: 'Marianna', 'Script Pen', cursive;
   font-weight: 500;
-  font-size: 30px;
-  letter-spacing: 0.08em;
+  font-size: 26px;
+  letter-spacing: 0.1em;
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.6);
   animation: fadeUp 1.2s 0.25s ease both;
 }
