@@ -185,7 +185,7 @@ body {
 .seal-hint {
   font-family: 'Marianna', 'Script Pen', cursive;
   font-weight: 300;
-  font-size: 24px;
+  font-size: 34px;
   color: var(--cream);
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
   animation: hintBreath 2.4s ease-in-out infinite; /* дышит в такт пульсу печати */
