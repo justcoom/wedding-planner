@@ -283,8 +283,7 @@ export default function InviteApp() {
             <div className="hero-tag">ПРИГЛАШЕНИЕ НА СВАДЬБУ</div>
             <div className="hero-caption">
               <div className="hero-names">
-                {COUPLE_NAMES[0]}
-                <br />и {COUPLE_NAMES[1]}
+                {COUPLE_NAMES.join(' и ')}
               </div>
               <div className="hero-date">
                 {(event?.event_date
@@ -628,10 +627,7 @@ export default function InviteApp() {
               <div className="finale-shade" />
               <div className="finale-caption">
                 <div className="finale-text scr">До скорой встречи!</div>
-                <div className="finale-names">
-                  {COUPLE_NAMES[0]}
-                  <br />и {COUPLE_NAMES[1]}
-                </div>
+                <div className="finale-names">{COUPLE_NAMES.join(' и ')}</div>
                 <div className="finale-date">
                   {(event?.event_date
                     ? new Date(event.event_date + 'T12:00:00').toLocaleDateString('ru-RU', {

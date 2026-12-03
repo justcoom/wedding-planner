@@ -244,8 +244,9 @@ body {
 .hero-names {
   font-family: 'Marianna', 'Script Pen', cursive;
   font-weight: 500;
-  font-size: 46px;
+  font-size: clamp(28px, 9vw, 40px); /* одна строка — кегль под ширину экрана */
   line-height: 1.15;
+  white-space: nowrap;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
 }
 .hero-date {
@@ -794,8 +795,9 @@ input[type='checkbox']:checked + .opt-mark::after { border-radius: 1px; }
 .finale-names {
   font-family: 'Marianna', 'Script Pen', cursive;
   font-weight: 500;
-  font-size: 40px;
+  font-size: clamp(26px, 8.5vw, 36px); /* одна строка — синхронно с героем */
   line-height: 1.15;
+  white-space: nowrap;
   opacity: 0.95;
   text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
   animation: fadeUp 1.2s 0.15s ease both;
