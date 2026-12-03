@@ -89,11 +89,10 @@ function useTimingFlower(
     // на браузерах со scroll-driven animations цветком управляет CSS (композитор,
     // нулевое отставание при резком свайпе) — JS-fallback здесь не нужен
     if (typeof CSS !== 'undefined' && CSS.supports?.('animation-timeline: view()')) return
+    const section = sectionRef.current
     const path = pathRef.current
     const flower = flowerRef.current
-    if (!path || !flower) return
-    const track = flower.parentElement as HTMLElement | null
-    if (!track) return
+    if (!section || !path || !flower) return
     let raf = 0
     // геометрия и таблица точек пути замеряются один раз (и на resize);
     // в кадре — только арифметика и запись transform, никаких обращений к SVG/DOM
@@ -101,25 +100,35 @@ function useTimingFlower(
     let geo: {
       docTop: number
       height: number
+      svgTop: number
       pts: Array<{ x: number; y: number }>
     } | null = null
-    const setScale = () => {
-      const stage = track.parentElement
-      if (stage) track.style.setProperty('--tm-scale', String(stage.clientWidth / 390))
-    }
+    const svg = path.ownerSVGElement
     const measure = () => {
-      const rect = track.getBoundingClientRect()
+      if (!svg || !flower) return
+      const host = flower.offsetParent as HTMLElement | null
+      if (!host) return
+      const hostRect = host.getBoundingClientRect()
+      const svgRect = svg.getBoundingClientRect()
+      const vb = svg.viewBox.baseVal
+      const sx = svg.clientWidth / vb.width
+      const sy = svg.clientHeight / vb.height
       const len = path.getTotalLength()
       const pts: Array<{ x: number; y: number }> = []
       for (let i = 0; i <= SAMPLES; i++) {
         const p = path.getPointAtLength((len * i) / SAMPLES)
-        pts.push({ x: p.x, y: p.y }) // координаты пути = пиксели макета = координаты трека
+        pts.push({ x: p.x * sx, y: p.y * sy })
       }
-      geo = { docTop: rect.top + window.scrollY, height: rect.height, pts }
+      geo = {
+        docTop: hostRect.top + window.scrollY,
+        height: hostRect.height,
+        svgTop: svgRect.top - hostRect.top,
+        pts,
+      }
     }
     const update = () => {
       raf = 0
-      if (!geo || !geo.pts.length) return
+      if (!geo || !svg || !flower || !geo.pts.length) return
       const vh = window.innerHeight
       const rectTop = geo.docTop - window.scrollY
       // 0 — когда секция вошла снизу; множитель 1.15 + easing = цветок не «бежит» вперёд
@@ -131,7 +140,7 @@ function useTimingFlower(
       const i1 = Math.min(geo.pts.length - 1, i0 + 1)
       const t = idx - i0
       const x = geo.pts[i0].x + (geo.pts[i1].x - geo.pts[i0].x) * t
-      const y = geo.pts[i0].y + (geo.pts[i1].y - geo.pts[i0].y) * t
+      const y = geo.svgTop + geo.pts[i0].y + (geo.pts[i1].y - geo.pts[i0].y) * t
       // композитный transform вместо left/top: без пересборки layout
       flower.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`
       flower.style.opacity = '1'
@@ -140,21 +149,16 @@ function useTimingFlower(
       if (!raf) raf = requestAnimationFrame(update)
     }
     const onResize = () => {
-      setScale()
       geo = null
       if (!raf) raf = requestAnimationFrame(update)
     }
-    setScale()
     measure()
     update()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
-    const ro = new ResizeObserver(onResize)
-    ro.observe(track.parentElement ?? track)
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
-      ro.disconnect()
       if (raf) cancelAnimationFrame(raf)
     }
   }, [active, dep])
@@ -424,12 +428,15 @@ export default function InviteApp() {
                     fill="none" stroke="#D5BDC0" strokeWidth="1.1" strokeLinecap="round"
                     vectorEffect="non-scaling-stroke"
                   />
+                  {/* CSS-версия цветка: едет по offset-path на scroll-timeline (композитор, без JS) */}
+                  <image
+                    className="tm-flower-css"
+                    href={`${BASE}invite/flower.png`}
+                    x={-26} y={-26} width={52} height={52}
+                    aria-hidden
+                  />
                 </svg>
-                {/* трек в координатах макета 390×1134, масштабируется на ширину сцены;
-                    цветок в нём едет по offset-path на scroll-timeline (композитор, без JS) */}
-                <div className="tm-track">
-                  <img ref={flowerRef} className="tm-flower" src={`${BASE}invite/flower.png`} alt="" />
-                </div>
+                <img ref={flowerRef} className="tm-flower" src={`${BASE}invite/flower.png`} alt="" />
                 {INVITE_TIMING.map((t, i) => (
                   <div className={`tm-item tm-anim ${i % 2 ? 'right' : 'left'}`} key={i}>
                     {t.icon && <img className="tm-icon" src={`${BASE}invite/${t.icon}`} alt="" />}
