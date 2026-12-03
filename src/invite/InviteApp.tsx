@@ -379,14 +379,12 @@ export default function InviteApp() {
                 <div className="paper">
                   <img className="paper-seal" loading="lazy" src={`${BASE}invite/seal-gold.png`} alt="" />
                   <h2 className="scr wine-text">Место встречи</h2>
-                  <img className="paper-tent" loading="lazy" src={`${BASE}invite/tent.jpg`} alt="Шатёр" />
-                  <p className="loc-line">Банкетный зал «Аврора»</p>
-                  <p className="loc-line">Санкт-Петербург, ул. Восстания, 23</p>
-                  <p className="loc-line muted">По всем вопросам — организатор Мария</p>
-                  <a className="contact-pill" href="tel:+79217760000">+7 921 776-00-00</a>
+                  <img className="paper-tent" loading="lazy" src={`${BASE}invite/tent.jpg`} alt="Шатёр «Прованс»" />
+                  <p className="loc-line">Шатёр «Прованс»</p>
+                  <p className="loc-line">Новосибирск, Дом отдыха Мочище, 4</p>
                   <a
                     className="btn-outline"
-                    href={`https://yandex.ru/maps/?text=${encodeURIComponent('Санкт-Петербург, улица Восстания 23')}`}
+                    href="https://2gis.ru/novosibirsk/geo/70000001035310956"
                     target="_blank"
                     rel="noreferrer"
                   >
@@ -424,18 +422,16 @@ export default function InviteApp() {
                 и объятиями, а также красивыми нарядами в палитре мероприятия:
               </p>
               <div className="swatches">
-                <span style={{ background: 'radial-gradient(circle at 35% 30%, #fbf7ee, #e7dcc4)' }} />
-                <span style={{ background: 'radial-gradient(circle at 35% 30%, #e3d3b3, #c9b48d)' }} />
-                <span style={{ background: 'radial-gradient(circle at 35% 30%, #f2cfd2, #dfa7ab)' }} />
-                <span style={{ background: 'radial-gradient(circle at 35% 30%, #b9c39a, #8ba06e)' }} />
-                <span style={{ background: 'radial-gradient(circle at 35% 30%, #7a2438, #45091a)' }} />
+                <span style={{ background: 'radial-gradient(circle at 35% 30%, #6b1a2c, #2c050e)' }} title="Бордовый" />
+                <span style={{ background: 'radial-gradient(circle at 35% 30%, #ddc4a6, #c7ac91)' }} title="Бежевый" />
+                <span style={{ background: 'radial-gradient(circle at 35% 30%, #5a4030, #382419)' }} title="Шоколадный" />
               </div>
               <div className="scr sub">Примеры образов:</div>
               <div className="looks-viewport">
                 <div className="looks-track" style={{ transform: `translateX(-${look * 100}%)` }}>
-                  <img src={`${BASE}invite/look-1.jpg`} alt="Образ 1" />
-                  <img src={`${BASE}invite/look-2.jpg`} alt="Образ 2" loading="lazy" />
-                  <img src={`${BASE}invite/look-3.jpg`} alt="Образ 3" loading="lazy" />
+                  <img src={`${BASE}invite/look-1.jpg`} alt="Образ в бордовом" />
+                  <img src={`${BASE}invite/look-2.jpg`} alt="Образ в бежевом" loading="lazy" />
+                  <img src={`${BASE}invite/look-3.jpg`} alt="Образ в шоколадном" loading="lazy" />
                 </div>
               </div>
               <div className="looks-nav">
