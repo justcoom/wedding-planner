@@ -169,6 +169,18 @@ export default function InviteApp() {
 
   useReveal(opened, event)
 
+  // пока закрыт конверт — фон не скроллится: фиксируем страницу, чтобы
+  // случайный свайп по оверлею не листал секции под ним
+  useEffect(() => {
+    if (opened) return
+    const html = document.documentElement
+    const prev = html.style.overflow
+    html.style.overflow = 'hidden'
+    return () => {
+      html.style.overflow = prev
+    }
+  }, [opened])
+
   const timingRef = useRef<HTMLElement | null>(null)
   const curveRef = useRef<SVGPathElement | null>(null)
   const flowerRef = useRef<HTMLImageElement | null>(null)

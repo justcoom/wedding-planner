@@ -87,6 +87,9 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
+  /* конверт не скроллится: свайпы по оверлею не передаются странице под ним */
+  touch-action: none;
+  overscroll-behavior: contain;
   /* золотая середина: не прижато к верху и вне досягаемости печати */
   padding: 12vh 20px 40px;
   overflow: hidden;
