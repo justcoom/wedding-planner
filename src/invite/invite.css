@@ -88,7 +88,7 @@ body {
   align-items: center;
   justify-content: flex-start;
   /* золотая середина: не прижато к верху и вне досягаемости печати */
-  padding: 9vh 20px 40px;
+  padding: 12vh 20px 40px;
   overflow: hidden;
   animation: envIn 0.8s ease both;
 }
@@ -163,8 +163,8 @@ body {
   background: none;
   padding: 0;
   cursor: pointer;
-  /* крупная печать-медальон, как на референсе: чуть больше половины ширины экрана */
-  width: min(56vw, 230px);
+  /* печать-медальон: чуть меньше половины ширины экрана */
+  width: min(46vw, 190px);
   display: flex;
   flex-direction: column;
   align-items: center;
