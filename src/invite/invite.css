@@ -64,7 +64,7 @@ body {
 }
 .scr.sub { font-size: 30px; font-weight: 600; letter-spacing: 1px; line-height: 1.5; margin: 40px 0 6px; }
 .guests .scr { font-weight: 500; }
-.dress .lead { margin: 0 8px; } /* чуть воздуха от краёв у длинных строк */
+.dress .lead { margin: 0 auto; padding: 0 8px; } /* чуть воздуха от краёв у длинных строк */
 .wine-text { color: var(--wine); }
 
 /* надзаголовок капителью, как в макете */
