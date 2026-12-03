@@ -335,8 +335,8 @@ body {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 128px;
-  height: 200px; /* крупный радиус: нижний мазок заведомо ниже слова месяца */
+  width: 140px;
+  height: 224px; /* крупный радиус: нижний мазок заведомо ниже слова месяца */
   transform: translate(-50%, -50%);
   overflow: visible;
 }
