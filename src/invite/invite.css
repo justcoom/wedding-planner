@@ -453,7 +453,7 @@ body {
 .loc-card { position: relative; }
 .loc-hand {
   position: absolute;
-  top: calc(100% - 58px); /* хват поверх нижнего края карточки */
+  top: calc(100% - 26px); /* нижний край карточки проходит точно по хвату пальцев */
   left: 55%;
   transform: translateX(-50%);
   width: 150px;
