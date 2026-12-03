@@ -87,7 +87,8 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 15vh 20px 40px;
+  /* титулы у верхнего края, чтобы печать (по центру) их не задевала */
+  padding: 5vh 20px 40px;
   overflow: hidden;
   animation: envIn 0.8s ease both;
 }
