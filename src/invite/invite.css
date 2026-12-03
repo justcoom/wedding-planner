@@ -387,6 +387,7 @@ body {
   position: relative;
   aspect-ratio: 390 / 1134;
   margin-top: 30px;
+  view-timeline: --tm-stage block; /* CSS-цветок едет по прогрессу видимости сцены */
 }
 .tm-curve {
   position: absolute;
@@ -412,6 +413,31 @@ body {
 /* на тач-устройствах тень перерисовывается в каждом кадре скролла — убираем */
 @media (hover: none) {
   .tm-flower { filter: none; }
+}
+
+/* ---------- CSS-цветок на scroll-timeline: позиция обновляется композитором ----------
+   SVG-<image> внутри той же системы координат, что и нить; масштабируется вместе со сценой */
+.tm-flower-css {
+  display: none; /* показываем только там, где есть и scroll-timeline, и offset-path */
+}
+@keyframes tmRide {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
+@supports (animation-timeline: view()) {
+  @supports (offset-path: path('M0 0 L1 1')) {
+    .tm-flower-css {
+      display: block;
+      /* тот же путь, что у нити, в её user-координатах */
+      offset-path: path('M34 0 C34 94 356 84 356 204 C356 309 34 314 34 419 C34 524 356 529 356 634 C356 749 34 749 34 859 C34 894 34 904 34 914');
+      offset-rotate: 0deg; /* цветок не крутится по направлению нити */
+      animation: tmRide linear both;
+      animation-timeline: --tm-stage;
+      /* диапазон повторяет JS-маппинг: старт при top сцены = 85% vh, финиш чуть раньше ухода */
+      animation-range: entry 12.5% exit 28%;
+    }
+    .tm-flower { display: none; } /* JS-fallback не нужен — выключаем, чтобы не дублировался */
+  }
 }
 
 /* пункты: левые — в левом кармане нити, правые — в правом */

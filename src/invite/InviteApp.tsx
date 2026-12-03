@@ -86,6 +86,9 @@ function useTimingFlower(
 ) {
   useEffect(() => {
     if (!active) return
+    // на браузерах со scroll-driven animations цветком управляет CSS (композитор,
+    // нулевое отставание при резком свайпе) — JS-fallback здесь не нужен
+    if (typeof CSS !== 'undefined' && CSS.supports?.('animation-timeline: view()')) return
     const section = sectionRef.current
     const path = pathRef.current
     const flower = flowerRef.current
@@ -424,6 +427,13 @@ export default function InviteApp() {
                     d="M34 0 C34 94 356 84 356 204 C356 309 34 314 34 419 C34 524 356 529 356 634 C356 749 34 749 34 859 C34 894 34 904 34 914"
                     fill="none" stroke="#D5BDC0" strokeWidth="1.1" strokeLinecap="round"
                     vectorEffect="non-scaling-stroke"
+                  />
+                  {/* CSS-версия цветка: едет по offset-path на scroll-timeline (композитор, без JS) */}
+                  <image
+                    className="tm-flower-css"
+                    href={`${BASE}invite/flower.png`}
+                    x={-26} y={-26} width={52} height={52}
+                    aria-hidden
                   />
                 </svg>
                 <img ref={flowerRef} className="tm-flower" src={`${BASE}invite/flower.png`} alt="" />
