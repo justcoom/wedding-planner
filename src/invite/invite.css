@@ -452,11 +452,11 @@ body {
 .loc-card { position: relative; }
 .loc-hand {
   position: absolute;
-  top: calc(100% - 24px);
+  top: calc(100% - 58px); /* хват поверх нижнего края карточки */
   left: 55%;
   transform: translateX(-50%);
   width: 150px;
-  z-index: 0;
+  z-index: 2; /* пальцы и большой палец — ПЕРЕД бумагой */
   pointer-events: none;
 }
 .paper {
