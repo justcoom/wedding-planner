@@ -472,9 +472,9 @@ export default function InviteApp() {
               <div className="scr sub">Примеры образов:</div>
               <div className="looks-viewport">
                 <div className="looks-track" style={{ transform: `translateX(-${look * 100}%)` }}>
-                  <img src={`${BASE}invite/look-1.jpg`} alt="Образ в бордовом" />
-                  <img src={`${BASE}invite/look-2.jpg`} alt="Образ в бежевом" loading="lazy" />
-                  <img src={`${BASE}invite/look-3.jpg`} alt="Образ в шоколадном" loading="lazy" />
+                  <img src={`${BASE}invite/look-1.png`} alt="Образ в бордовом" />
+                  <img src={`${BASE}invite/look-2.png`} alt="Образ в бежевом" loading="lazy" />
+                  <img src={`${BASE}invite/look-3.png`} alt="Образ в шоколадном" loading="lazy" />
                 </div>
               </div>
               <div className="looks-nav">
